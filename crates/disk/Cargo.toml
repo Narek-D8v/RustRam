@@ -1,0 +1,13 @@
+[package]
+name = "rustram-disk"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+rustram-core = { path = "../core" }
+anyhow.workspace = true
+serde.workspace = true
+regex.workspace = true
+jwalk.workspace = true
+trash.workspace = true
+sha2.workspace = true

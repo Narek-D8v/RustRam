@@ -1,0 +1,31 @@
+[package]
+name = "rustram-app"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "rustram-app"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+rustram-core = { path = "../../crates/core" }
+rustram-collect = { path = "../../crates/collect" }
+rustram-disk = { path = "../../crates/disk" }
+rustram-ai = { path = "../../crates/ai" }
+rustram-intel = { path = "../../crates/intel" }
+rustram-actions = { path = "../../crates/actions" }
+rustram-helper = { path = "../../crates/helper" }
+rustram-updater = { path = "../../crates/updater" }
+tauri = { version = "2", features = [] }
+windows = { workspace = true, features = [
+    "Win32_Foundation",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+tokio.workspace = true

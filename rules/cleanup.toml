@@ -1,0 +1,261 @@
+# Правила очистки SSD. Уровни: safe, recreatable, tool, user, forbidden.
+# Шаблоны путей поддерживают переменные окружения %VAR% и glob: * и **.
+# Уровень forbidden дополнительно зашит в коде RustRam (core::protect).
+
+# --- безопасно удалить ---------------------------------------------------
+[[cleanup]]
+id = "temp"
+level = "safe"
+pattern = "%TEMP%/**"
+description = "Временные файлы текущего пользователя (%TEMP%)."
+cost = "Некоторые программы могут пересоздать часть файлов; ничего важного здесь обычно нет."
+
+[[cleanup]]
+id = "windows-temp"
+level = "safe"
+pattern = "%SystemRoot%\\Temp\\**"
+description = "Системная временная папка Windows."
+cost = "Активные временные файлы могут быть заняты — они будут пропущены."
+
+[[cleanup]]
+id = "chrome-cache"
+level = "safe"
+pattern = "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\Cache\\**"
+description = "Кэш браузера Google Chrome."
+cost = "Сайты загрузятся немного медленнее в первый раз."
+
+[[cleanup]]
+id = "chrome-code-cache"
+level = "safe"
+pattern = "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\Code Cache\\**"
+description = "Кэш скомпилированного кода Chrome."
+cost = "Первый запуск сайтов будет чуть дольше."
+
+[[cleanup]]
+id = "edge-cache"
+level = "safe"
+pattern = "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\Cache\\**"
+description = "Кэш браузера Microsoft Edge."
+
+[[cleanup]]
+id = "edge-code-cache"
+level = "safe"
+pattern = "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\Code Cache\\**"
+description = "Кэш кода Edge."
+
+[[cleanup]]
+id = "firefox-cache"
+level = "safe"
+pattern = "%LOCALAPPDATA%\\Mozilla\\Firefox\\Profiles\\*\\cache2\\**"
+description = "Кэш Mozilla Firefox."
+
+[[cleanup]]
+id = "brave-cache"
+level = "safe"
+pattern = "%LOCALAPPDATA%\\BraveSoftware\\Brave-Browser\\User Data\\*\\Cache\\**"
+description = "Кэш браузера Brave."
+
+[[cleanup]]
+id = "opera-cache"
+level = "safe"
+pattern = "%LOCALAPPDATA%\\Opera Software\\Opera Stable\\Cache\\**"
+description = "Кэш Opera."
+
+[[cleanup]]
+id = "yandex-cache"
+level = "safe"
+pattern = "%LOCALAPPDATA%\\Yandex\\YandexBrowser\\User Data\\*\\Cache\\**"
+description = "Кэш Яндекс Браузера."
+
+[[cleanup]]
+id = "explorer-thumbcache"
+level = "safe"
+pattern = "%LOCALAPPDATA%\\Microsoft\\Windows\\Explorer\\thumbcache_*.db"
+description = "Кэш миниатюр Проводника."
+cost = "Миниатюры пересоздадутся при открытии папок."
+
+[[cleanup]]
+id = "inetcache"
+level = "safe"
+pattern = "%LOCALAPPDATA%\\Microsoft\\Windows\\INetCache\\**"
+description = "Кэш Internet Explorer / системных веб-компонентов."
+
+[[cleanup]]
+id = "crash-dumps"
+level = "safe"
+pattern = "%LOCALAPPDATA%\\CrashDumps\\**"
+description = "Старые дампы падений программ."
+cost = "Дампы нужны только для отладки сбоев."
+
+[[cleanup]]
+id = "wer-reports"
+level = "safe"
+pattern = "%ProgramData%\\Microsoft\\Windows\\WER\\ReportArchive\\**"
+description = "Архив отчётов об ошибках Windows."
+
+[[cleanup]]
+id = "wer-queue"
+level = "safe"
+pattern = "%ProgramData%\\Microsoft\\Windows\\WER\\ReportQueue\\**"
+description = "Очередь отчётов об ошибках Windows."
+
+[[cleanup]]
+id = "windows-dumps"
+level = "safe"
+pattern = "%SystemRoot%\\Minidump\\**"
+description = "Мини-дампы системных сбоев."
+cost = "Не понадобятся, если вы не разбираете синие экраны."
+
+[[cleanup]]
+id = "delivery-optimization"
+level = "safe"
+pattern = "%SystemRoot%\\ServiceProfiles\\NetworkService\\AppData\\Local\\Microsoft\\Windows\\DeliveryOptimization\\Cache\\**"
+description = "Кэш доставки обновлений Windows."
+
+# --- пересоздаётся -------------------------------------------------------
+[[cleanup]]
+id = "rust-target"
+level = "recreatable"
+pattern = "**/target/**"
+description = "Артефакты сборки Rust (папка target)."
+cost = "Повторная сборка займёт время и трафик для загрузки зависимостей."
+
+[[cleanup]]
+id = "node-modules"
+level = "recreatable"
+pattern = "**/node_modules/**"
+description = "Зависимости Node.js (node_modules)."
+cost = "Понадобится npm install / yarn / pnpm install."
+
+[[cleanup]]
+id = "pip-cache"
+level = "recreatable"
+pattern = "%LOCALAPPDATA%\\pip\\Cache\\**"
+description = "Кэш пакетов pip."
+cost = "Пакеты скачаются заново при следующей установке."
+
+[[cleanup]]
+id = "npm-cache"
+level = "recreatable"
+pattern = "%LOCALAPPDATA%\\npm-cache\\**"
+description = "Кэш npm."
+cost = "npm install скачает пакеты заново."
+
+[[cleanup]]
+id = "yarn-cache"
+level = "recreatable"
+pattern = "%LOCALAPPDATA%\\Yarn\\Cache\\**"
+description = "Кэш Yarn."
+
+[[cleanup]]
+id = "cargo-cache"
+level = "recreatable"
+pattern = "%USERPROFILE%\\.cargo\\registry\\cache\\**"
+description = "Кэш архивов crates.io."
+cost = "cargo скачает крейты заново."
+
+[[cleanup]]
+id = "nuget-cache"
+level = "recreatable"
+pattern = "%USERPROFILE%\\.nuget\\packages\\**"
+description = "Кэш пакетов NuGet."
+cost = "Проекты .NET восстановят пакеты заново."
+
+[[cleanup]]
+id = "gradle-cache"
+level = "recreatable"
+pattern = "%USERPROFILE%\\.gradle\\caches\\**"
+description = "Кэш Gradle."
+cost = "Сборка скачает зависимости заново."
+
+[[cleanup]]
+id = "maven-cache"
+level = "recreatable"
+pattern = "%USERPROFILE%\\.m2\\repository\\**"
+description = "Локальный репозиторий Maven."
+
+[[cleanup]]
+id = "arduino-build"
+level = "recreatable"
+pattern = "%LOCALAPPDATA%\\Arduino15\\cache\\**"
+description = "Кэш сборок Arduino."
+cost = "Скетчи придётся пересобрать."
+
+[[cleanup]]
+id = "ccache"
+level = "recreatable"
+pattern = "%LOCALAPPDATA%\\ccache\\**"
+description = "Кэш компилятора ccache."
+
+[[cleanup]]
+id = "go-build-cache"
+level = "recreatable"
+pattern = "%LOCALAPPDATA%\\go-build\\**"
+description = "Кэш сборки Go."
+
+# --- через штатный инструмент -------------------------------------------
+[[cleanup]]
+id = "winsxs"
+level = "tool"
+pattern = "%SystemRoot%\\WinSxS"
+tool = "DISM /Online /Cleanup-Image /StartComponentCleanup"
+description = "Очистка хранилища компонентов Windows (WinSxS)."
+cost = "Удалит старые версии компонентов, откат обновлений станет недоступен."
+
+[[cleanup]]
+id = "windows-old"
+level = "tool"
+pattern = "%SystemDrive%\\Windows.old"
+tool = "cleanmgr"
+description = "Папка Windows.old после обновления системы."
+cost = "Пропадёт возможность вернуться к предыдущей версии Windows."
+
+[[cleanup]]
+id = "hiberfil"
+level = "tool"
+pattern = "%SystemDrive%\\hiberfil.sys"
+tool = "powercfg /h off"
+description = "Файл гибернации hiberfil.sys."
+cost = "Пропадут гибернация и быстрый запуск."
+
+[[cleanup]]
+id = "docker"
+level = "tool"
+pattern = "%USERPROFILE%\\.docker"
+tool = "docker system prune -f"
+description = "Неиспользуемые образы, контейнеры и тома Docker."
+cost = "Понадобится заново скачивать образы."
+
+[[cleanup]]
+id = "wsl-vhdx"
+level = "tool"
+pattern = "%LOCALAPPDATA%\\Packages\\*\\LocalState\\*.vhdx"
+tool = "wsl --manage <дистрибутив> --set-sparse true"
+description = "Виртуальные диски WSL (.vhdx)."
+cost = "Сжимать только штатной командой WSL или diskpart; файлы руками не трогать."
+
+# --- решает пользователь -------------------------------------------------
+[[cleanup]]
+id = "downloads"
+level = "user"
+pattern = "%USERPROFILE%\\Downloads\\**"
+description = "Старые загрузки. Удаляет только пользователь."
+
+# --- запрещено -----------------------------------------------------------
+[[cleanup]]
+id = "system32"
+level = "forbidden"
+pattern = "%SystemRoot%\\System32\\**"
+description = "Системные файлы Windows — не трогаем."
+
+[[cleanup]]
+id = "pagefile"
+level = "forbidden"
+pattern = "%SystemDrive%\\pagefile.sys"
+description = "Файл подкачки — им управляет Windows."
+
+[[cleanup]]
+id = "registry"
+level = "forbidden"
+pattern = "%SystemRoot%\\System32\\config\\**"
+description = "Файлы реестра — не трогаем."

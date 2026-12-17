@@ -1,0 +1,12 @@
+[package]
+name = "rustram-actions"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+rustram-core = { path = "../core" }
+rustram-collect = { path = "../collect" }
+rustram-helper = { path = "../helper" }
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true

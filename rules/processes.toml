@@ -1,0 +1,835 @@
+# База известных процессов RustRam.
+# Файл можно править вручную. Критичные процессы всё равно защищены в коде.
+
+[meta]
+known_publishers = [
+  "Microsoft Corporation",
+  "Windows",
+  "Google LLC",
+  "Google Inc",
+  "Mozilla Corporation",
+  "Mozilla Foundation",
+  "Apple Inc",
+  "Valve Corporation",
+  "Discord Inc.",
+  "Telegram FZ-LLC",
+  "Telegram Messenger Inc.",
+  "Spotify AB",
+  "GitHub, Inc.",
+  "Docker Inc",
+  "NVIDIA Corporation",
+  "Advanced Micro Devices, Inc.",
+  "Intel Corporation",
+  "Realtek Semiconductor Corp.",
+  "Oracle Corporation",
+  "JetBrains s.r.o.",
+  "Slack Technologies",
+  "Zoom Video Communications, Inc.",
+  "Avast Software",
+  "Kaspersky",
+  "ESET, spc",
+  "Bitdefender",
+  "Malwarebytes Inc",
+  "Opera Norway AS",
+  "Brave Software, Inc.",
+  "PostgreSQL Global Development Group",
+  "Python Software Foundation",
+  "Rust Project Developers",
+  "Dropbox, Inc.",
+  "Yandex",
+  "Яндекс",
+]
+
+# --- системные критичные -------------------------------------------------
+[[process]]
+name = "System"
+app = "Ядро Windows"
+category = "system_critical"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+description = "Системный процесс ядра"
+explanation = "Остановка невозможна и опасна для работы системы."
+
+[[process]]
+name = "Idle"
+app = "Ядро Windows"
+category = "system_critical"
+description = "Простой CPU"
+suggestion = "keep"
+
+[[process]]
+name = "System Idle Process"
+app = "Ядро Windows"
+category = "system_critical"
+description = "Простой CPU"
+suggestion = "keep"
+
+[[process]]
+name = "Registry"
+app = "Ядро Windows"
+category = "system_critical"
+description = "Данные реестра в памяти"
+suggestion = "keep"
+
+[[process]]
+name = "Memory Compression"
+app = "Ядро Windows"
+category = "system_critical"
+description = "Сжатие памяти Windows"
+suggestion = "keep"
+
+[[process]]
+name = "smss.exe"
+app = "Подсистема Windows"
+category = "system_critical"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+description = "Диспетчер сеансов"
+explanation = "Запускает подсистемы Windows. Трогать нельзя."
+
+[[process]]
+name = "csrss.exe"
+app = "Подсистема Windows"
+category = "system_critical"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+description = "Клиент-серверная подсистема"
+explanation = "Отвечает за консоль и завершение процессов. Остановка приводит к синему экрану."
+
+[[process]]
+name = "lsass.exe"
+app = "Безопасность Windows"
+category = "system_critical"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+description = "Диспетчер проверки подлинности"
+explanation = "Хранит учётные данные. Трогать нельзя."
+
+[[process]]
+name = "winlogon.exe"
+app = "Подсистема Windows"
+category = "system_critical"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+description = "Вход в Windows"
+explanation = "Обеспечивает вход и блокировку. Трогать нельзя."
+
+[[process]]
+name = "services.exe"
+app = "Подсистема Windows"
+category = "system_critical"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+description = "Диспетчер служб"
+explanation = "Управляет всеми службами Windows."
+
+[[process]]
+name = "wininit.exe"
+app = "Подсистема Windows"
+category = "system_critical"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+description = "Инициализация Windows"
+explanation = "Запускает службы и lsass. Трогать нельзя."
+
+[[process]]
+name = "dwm.exe"
+app = "Графическая подсистема Windows"
+category = "system_critical"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+description = "Диспетчер окон"
+explanation = "Рисует окна и эффекты. Отключение ломает интерфейс."
+
+[[process]]
+name = "svchost.exe"
+app = "Службы Windows"
+category = "system_critical"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+description = "Узел служб Windows"
+explanation = "Внутри работают службы. Останавливать нужно конкретную службу, а не процесс."
+
+[[process]]
+name = "fontdrvhost.exe"
+app = "Подсистема Windows"
+category = "system_critical"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+description = "Драйвер шрифтов"
+
+[[process]]
+name = "lsaiso.exe"
+app = "Безопасность Windows"
+category = "system_critical"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+description = "Изолированная среда безопасности"
+
+# --- системные необязательные -------------------------------------------
+[[process]]
+name = "explorer.exe"
+app = "Проводник"
+category = "application"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+description = "Оболочка Windows и проводник"
+explanation = "Рабочий стол и панель задач. Перезапуск уберёт открытые окна проводника."
+
+[[process]]
+name = "SearchIndexer.exe"
+app = "Индексация Windows"
+category = "system_optional"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+description = "Служба индексации поиска"
+explanation = "Без неё поиск в меню Пуск станет медленным. Отключается только осознанно."
+
+[[process]]
+name = "SearchApp.exe"
+app = "Поиск Windows"
+category = "system_optional"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+description = "Интерфейс поиска Windows"
+explanation = "Закроется при нажатии Escape, перезапустится сам."
+
+[[process]]
+name = "SearchHost.exe"
+app = "Поиск Windows"
+category = "system_optional"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+description = "Хост поиска Windows"
+
+[[process]]
+name = "StartMenuExperienceHost.exe"
+app = "Меню Пуск"
+category = "system_optional"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+description = "Меню Пуск"
+explanation = "Перезапускается системой."
+
+[[process]]
+name = "ShellExperienceHost.exe"
+app = "Оболочка Windows"
+category = "system_optional"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+description = "Панель уведомлений и меню"
+
+[[process]]
+name = "RuntimeBroker.exe"
+app = "Службы UWP"
+category = "system_optional"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+description = "Ограничивает права приложений UWP"
+explanation = "Остановка отдельных экземпляров безопасна, но они запустятся снова."
+
+[[process]]
+name = "ApplicationFrameHost.exe"
+app = "Службы UWP"
+category = "system_optional"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+description = "Рамка приложений UWP"
+
+[[process]]
+name = "TextInputHost.exe"
+app = "Ввод Windows"
+category = "system_optional"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+description = "Ввод текста и панель эмодзи"
+
+[[process]]
+name = "ctfmon.exe"
+app = "Ввод Windows"
+category = "system_optional"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+description = "Служба ввода текста и языковой панели"
+
+[[process]]
+name = "taskhostw.exe"
+app = "Диспетчер задач Windows"
+category = "system_optional"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+description = "Хост задач Windows"
+
+[[process]]
+name = "sihost.exe"
+app = "Оболочка Windows"
+category = "system_optional"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+description = "Хост оболочки"
+
+[[process]]
+name = "spoolsv.exe"
+app = "Диспетчер печати"
+category = "system_optional"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+description = "Служба печати"
+explanation = "Если принтеры не нужны, службу можно отключить. Без неё печать недоступна."
+
+[[process]]
+name = "conhost.exe"
+app = "Консоль Windows"
+category = "system_optional"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+description = "Хост консольных окон"
+
+[[process]]
+name = "audiodg.exe"
+app = "Звук Windows"
+category = "system_optional"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+description = "Изоляция звуковых эффектов"
+
+[[process]]
+name = "WmiPrvSE.exe"
+app = "Инструментарий управления Windows"
+category = "system_optional"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+description = "Поставщик WMI"
+explanation = "Нужен для диагностики и мониторинга."
+
+[[process]]
+name = "dllhost.exe"
+app = "COM-сервер"
+category = "system_optional"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+description = "Хост COM-объектов"
+
+[[process]]
+name = "MsMpEng.exe"
+app = "Microsoft Defender"
+category = "system_optional"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+description = "Антивирусный движок Defender"
+explanation = "Отключение снижает защиту. RustRam не советует его останавливать."
+
+[[process]]
+name = "SecurityHealthService.exe"
+app = "Безопасность Windows"
+category = "system_optional"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+description = "Служба безопасности Windows"
+
+[[process]]
+name = "NisSrv.exe"
+app = "Microsoft Defender"
+category = "system_optional"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+description = "Сетевая проверка Defender"
+
+[[process]]
+name = "wininit.exe"
+app = "Подсистема Windows"
+category = "system_critical"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+
+[[process]]
+name = "SgrmBroker.exe"
+app = "Безопасность Windows"
+category = "system_optional"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+description = "Брокер System Guard Runtime Monitor"
+
+# --- приложения ----------------------------------------------------------
+[[process]]
+name = "chrome.exe"
+app = "Google Chrome"
+category = "application"
+publisher = "Google LLC"
+suggestion = "keep"
+description = "Браузер Google Chrome"
+explanation = "Много процессов — это вкладки и расширения. Закрытие вкладок освобождает память."
+
+[[process]]
+name = "msedge.exe"
+app = "Microsoft Edge"
+category = "application"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+description = "Браузер Microsoft Edge"
+explanation = "Много процессов — это вкладки и расширения."
+
+[[process]]
+name = "firefox.exe"
+app = "Mozilla Firefox"
+category = "application"
+publisher = "Mozilla Corporation"
+suggestion = "keep"
+description = "Браузер Mozilla Firefox"
+
+[[process]]
+name = "brave.exe"
+app = "Brave"
+category = "application"
+publisher = "Brave Software, Inc."
+suggestion = "keep"
+description = "Браузер Brave"
+
+[[process]]
+name = "opera.exe"
+app = "Opera"
+category = "application"
+publisher = "Opera Norway AS"
+suggestion = "keep"
+description = "Браузер Opera"
+
+[[process]]
+name = "yandex.exe"
+app = "Яндекс Браузер"
+category = "application"
+publisher = "Яндекс"
+suggestion = "keep"
+description = "Яндекс Браузер"
+
+[[process]]
+name = "browser.exe"
+app = "Яндекс Браузер"
+category = "application"
+publisher = "Яндекс"
+suggestion = "keep"
+description = "Яндекс Браузер"
+
+[[process]]
+name = "Discord.exe"
+app = "Discord"
+category = "application"
+publisher = "Discord Inc."
+suggestion = "keep"
+description = "Мессенджер Discord"
+explanation = "Если не нужен — закройте окно или отключите автозагрузку."
+
+[[process]]
+name = "Telegram.exe"
+app = "Telegram"
+category = "application"
+publisher = "Telegram FZ-LLC"
+suggestion = "keep"
+description = "Мессенджер Telegram"
+
+[[process]]
+name = "steam.exe"
+app = "Steam"
+category = "application"
+publisher = "Valve Corporation"
+suggestion = "keep"
+description = "Клиент Steam"
+explanation = "Закрытие на время игр не нужно; автозагрузку можно отключить."
+
+[[process]]
+name = "steamwebhelper.exe"
+app = "Steam"
+category = "application"
+publisher = "Valve Corporation"
+suggestion = "keep"
+description = "Встроенный браузер Steam"
+
+[[process]]
+name = "Spotify.exe"
+app = "Spotify"
+category = "application"
+publisher = "Spotify AB"
+suggestion = "keep"
+description = "Музыкальный клиент Spotify"
+
+[[process]]
+name = "Code.exe"
+app = "Visual Studio Code"
+category = "application"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+description = "Редактор Visual Studio Code"
+
+[[process]]
+name = "idea64.exe"
+app = "IntelliJ IDEA"
+category = "application"
+publisher = "JetBrains s.r.o."
+suggestion = "keep"
+description = "IDE IntelliJ IDEA"
+
+[[process]]
+name = "rustrover.exe"
+app = "RustRover"
+category = "application"
+publisher = "JetBrains s.r.o."
+suggestion = "keep"
+description = "IDE RustRover"
+
+[[process]]
+name = "idea.exe"
+app = "IntelliJ IDEA"
+category = "application"
+publisher = "JetBrains s.r.o."
+suggestion = "keep"
+description = "IDE IntelliJ IDEA"
+
+[[process]]
+name = "pycharm64.exe"
+app = "PyCharm"
+category = "application"
+publisher = "JetBrains s.r.o."
+suggestion = "keep"
+description = "IDE PyCharm"
+
+[[process]]
+name = "clion64.exe"
+app = "CLion"
+category = "application"
+publisher = "JetBrains s.r.o."
+suggestion = "keep"
+description = "IDE CLion"
+
+[[process]]
+name = "devenv.exe"
+app = "Visual Studio"
+category = "application"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+description = "IDE Visual Studio"
+
+[[process]]
+name = "msedgewebview2.exe"
+app = "WebView2"
+category = "application"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+description = "Веб-компонент Edge WebView2"
+explanation = "Используется многими приложениями. Закрывать стоит только вместе с приложением-хозяином."
+
+[[process]]
+name = "Code - Insiders.exe"
+app = "Visual Studio Code Insiders"
+category = "application"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+
+[[process]]
+name = "notepad.exe"
+app = "Блокнот"
+category = "application"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+
+[[process]]
+name = "Photos.exe"
+app = "Фотографии"
+category = "application"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+
+[[process]]
+name = "vlc.exe"
+app = "VLC"
+category = "application"
+publisher = "VideoLAN"
+suggestion = "keep"
+
+[[process]]
+name = "obs64.exe"
+app = "OBS Studio"
+category = "application"
+publisher = "OBS Project"
+suggestion = "keep"
+
+[[process]]
+name = "Docker Desktop.exe"
+app = "Docker Desktop"
+category = "application"
+publisher = "Docker Inc"
+suggestion = "keep"
+description = "Docker Desktop"
+explanation = "Занимает память через WSL. Если Docker не нужен, закройте его."
+
+[[process]]
+name = "com.docker.backend.exe"
+app = "Docker Desktop"
+category = "application"
+publisher = "Docker Inc"
+suggestion = "keep"
+
+[[process]]
+name = "postgres.exe"
+app = "PostgreSQL"
+category = "application"
+publisher = "PostgreSQL Global Development Group"
+suggestion = "keep"
+description = "Сервер PostgreSQL"
+
+[[process]]
+name = "python.exe"
+app = "Python"
+category = "application"
+publisher = "Python Software Foundation"
+suggestion = "keep"
+description = "Интерпретатор Python"
+
+[[process]]
+name = "pythonw.exe"
+app = "Python"
+category = "application"
+publisher = "Python Software Foundation"
+suggestion = "keep"
+
+[[process]]
+name = "node.exe"
+app = "Node.js"
+category = "application"
+publisher = "Node.js"
+suggestion = "keep"
+description = "Среда Node.js"
+
+[[process]]
+name = "java.exe"
+app = "Java"
+category = "application"
+publisher = "Oracle Corporation"
+suggestion = "keep"
+description = "Виртуальная машина Java"
+
+[[process]]
+name = "javaw.exe"
+app = "Java"
+category = "application"
+publisher = "Oracle Corporation"
+suggestion = "keep"
+
+[[process]]
+name = "Teams.exe"
+app = "Microsoft Teams"
+category = "application"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+description = "Мессенджер Microsoft Teams"
+
+[[process]]
+name = "ms-teams.exe"
+app = "Microsoft Teams"
+category = "application"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+
+[[process]]
+name = "Zoom.exe"
+app = "Zoom"
+category = "application"
+publisher = "Zoom Video Communications, Inc."
+suggestion = "keep"
+
+[[process]]
+name = "acrord32.exe"
+app = "Adobe Acrobat Reader"
+category = "application"
+publisher = "Adobe Inc."
+suggestion = "keep"
+
+[[process]]
+name = "WINWORD.EXE"
+app = "Microsoft Word"
+category = "application"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+
+[[process]]
+name = "EXCEL.EXE"
+app = "Microsoft Excel"
+category = "application"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+
+[[process]]
+name = "POWERPNT.EXE"
+app = "Microsoft PowerPoint"
+category = "application"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+
+[[process]]
+name = "olk.exe"
+app = "Microsoft Outlook"
+category = "application"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+
+[[process]]
+name = "explorer.exe"
+app = "Проводник"
+category = "application"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+
+# --- фоновые помощники ---------------------------------------------------
+[[process]]
+name = "OneDrive.exe"
+app = "Microsoft OneDrive"
+category = "background_helper"
+publisher = "Microsoft Corporation"
+suggestion = "disable_autostart"
+description = "Синхронизация OneDrive"
+explanation = "Если синхронизация не нужна, отключите автозапуск. Файлы останутся на диске."
+
+[[process]]
+name = "msedgeupdate.exe"
+app = "Обновление Microsoft Edge"
+category = "background_helper"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+description = "Служба обновления Edge"
+
+[[process]]
+name = "GoogleUpdate.exe"
+app = "Обновление Google"
+category = "background_helper"
+publisher = "Google LLC"
+suggestion = "disable_autostart"
+description = "Служба обновления Google"
+explanation = "Обновления можно ставить вручную; автозапуск не обязателен."
+
+[[process]]
+name = "GoogleCrashHandler.exe"
+app = "Google"
+category = "background_helper"
+publisher = "Google LLC"
+suggestion = "keep"
+description = "Отправка отчётов о сбоях Chrome"
+
+[[process]]
+name = "GoogleCrashHandler64.exe"
+app = "Google"
+category = "background_helper"
+publisher = "Google LLC"
+suggestion = "keep"
+
+[[process]]
+name = "updater.exe"
+app = "Фоновый помощник"
+category = "background_helper"
+suggestion = "keep"
+description = "Помощник обновлений"
+
+[[process]]
+name = "SpotifyUpdate.exe"
+app = "Обновление Spotify"
+category = "background_helper"
+publisher = "Spotify AB"
+suggestion = "disable_autostart"
+description = "Помощник обновлений Spotify"
+
+[[process]]
+name = "AdobeUpdateService.exe"
+app = "Обновление Adobe"
+category = "background_helper"
+publisher = "Adobe Inc."
+suggestion = "disable_autostart"
+description = "Служба обновлений Adobe"
+
+[[process]]
+name = "EPIntegrationService.exe"
+app = "Обновление Adobe"
+category = "background_helper"
+publisher = "Adobe Inc."
+suggestion = "disable_autostart"
+
+[[process]]
+name = "RtkAudUService64.exe"
+app = "Realtek Audio"
+category = "background_helper"
+publisher = "Realtek Semiconductor Corp."
+suggestion = "keep"
+description = "Служба звука Realtek"
+explanation = "Отвечает за переключение устройств и эффекты. Можно отключить, если звук не нужен после перезагрузки."
+
+[[process]]
+name = "igfxEM.exe"
+app = "Intel Graphics"
+category = "background_helper"
+publisher = "Intel Corporation"
+suggestion = "keep"
+description = "Помощник графики Intel"
+
+[[process]]
+name = "nvcontainer.exe"
+app = "NVIDIA"
+category = "background_helper"
+publisher = "NVIDIA Corporation"
+suggestion = "keep"
+description = "Служба-контейнер NVIDIA"
+
+[[process]]
+name = "NVDisplay.Container.exe"
+app = "NVIDIA"
+category = "background_helper"
+publisher = "NVIDIA Corporation"
+suggestion = "keep"
+
+[[process]]
+name = "ollama.exe"
+app = "Ollama"
+category = "background_helper"
+publisher = "Ollama"
+suggestion = "keep"
+description = "Локальный сервер моделей Ollama"
+explanation = "Локальная модель занимает 2–4 ГБ памяти. Загружайте её только на время анализа."
+
+[[process]]
+name = "ollama_llama_server.exe"
+app = "Ollama"
+category = "background_helper"
+suggestion = "keep"
+description = "Запущенная локальная модель"
+explanation = "Модель можно выгрузить командой ollama stop <модель>, память освободится."
+
+[[process]]
+name = "cargo.exe"
+app = "Rust toolchain"
+category = "background_helper"
+suggestion = "keep"
+description = "Сборщик Rust"
+
+[[process]]
+name = "rust-analyzer.exe"
+app = "rust-analyzer"
+category = "background_helper"
+suggestion = "keep"
+description = "Языковой сервер Rust"
+explanation = "Если не работаете с Rust, его можно закрыть — освободится память."
+
+[[process]]
+name = "rustc.exe"
+app = "Rust toolchain"
+category = "background_helper"
+suggestion = "keep"
+description = "Компилятор Rust"
+
+[[process]]
+name = "taskmgr.exe"
+app = "Диспетчер задач"
+category = "application"
+publisher = "Microsoft Corporation"
+suggestion = "keep"
+
+[[process]]
+name = "Taskmgr.exe"
+app = "Диспетчер задач"
+category = "application"
+publisher = "Microsoft Corporation"
+suggestion = "keep"

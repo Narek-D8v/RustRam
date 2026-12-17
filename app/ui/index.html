@@ -1,0 +1,1138 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RustRam</title>
+<style>
+  :root { color-scheme: dark; --bg:#0a0e14; --panel:#10161f; --panel2:#151d29; --panel3:#1d2738; --line:#212d3d; --line2:#2e3d54; --text:#e7edf5; --muted:#8497ae; --accent:#5cc8ff; --accent2:#2f8fff; --warn:#ffb347; --bad:#ff5f6d; --ok:#46e0a0; --r:14px; --r2:10px; --r3:8px; --ease:cubic-bezier(.22,1,.36,1); --state:var(--ok); }
+  * { box-sizing:border-box; }
+  html, body { height:100%; }
+  body { margin:0; display:flex; flex-direction:column; overflow:hidden; font:14px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--text); user-select:none; -webkit-font-smoothing:antialiased; }
+  input, textarea { user-select:text; }
+  ::selection { background:rgba(92,200,255,.3); }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  header { display:flex; align-items:center; gap:16px; padding:10px 18px; border-bottom:1px solid var(--line); background:rgba(16,22,31,.85); backdrop-filter:blur(10px); flex:0 0 auto; animation:drop .6s var(--ease) both; position:relative; z-index:5; }
+  @keyframes drop { from { opacity:0; transform:translateY(-14px); } to { opacity:1; transform:none; } }
+  .brand { display:flex; align-items:center; gap:11px; min-width:0; }
+  .logo { width:42px; height:42px; display:flex; align-items:center; justify-content:center; flex:0 0 auto; transition:transform .4s var(--ease); }
+  .logo:hover { transform:rotate(-6deg) scale(1.06); }
+  .logo img { width:100%; height:100%; object-fit:contain; display:block; }
+  header h1 { font:600 17px/1.1 "Segoe UI Variable Display","Segoe UI",sans-serif; margin:0; letter-spacing:.2px; }
+  header .sub { color:var(--muted); font-size:11.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px; }
+  .live-pill { display:flex; align-items:center; gap:8px; padding:5px 12px; border:1px solid var(--line); border-radius:99px; background:var(--panel2); font-size:12px; color:var(--muted); white-space:nowrap; margin-left:auto; transition:border-color .3s, color .3s; font-variant-numeric:tabular-nums; }
+  .live-pill i { width:8px; height:8px; border-radius:50%; background:var(--ok); animation:pulse 1.8s infinite; }
+  .live-pill.err { border-color:rgba(255,95,109,.5); color:var(--bad); }
+  .live-pill.err i { background:var(--bad); animation:none; }
+  @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(70,224,160,.6)} 70%{box-shadow:0 0 0 8px rgba(70,224,160,0)} 100%{box-shadow:0 0 0 0 rgba(70,224,160,0)} }
+  nav { position:relative; display:flex; gap:2px; background:var(--panel2); padding:3px; border-radius:11px; border:1px solid var(--line); }
+  nav .nav-ind { position:absolute; left:0; top:3px; bottom:3px; width:0; border-radius:8px; background:var(--panel3); box-shadow:0 1px 3px rgba(0,0,0,.4), inset 0 0 0 1px var(--line2); transition:transform .38s var(--ease), width .38s var(--ease); pointer-events:none; }
+  nav button { position:relative; z-index:1; background:transparent; border:0; color:var(--muted); padding:6px 14px; border-radius:8px; cursor:pointer; font:inherit; font-size:13px; white-space:nowrap; transition:color .2s; }
+  nav button:hover { color:var(--text); }
+  nav button.active { color:var(--text); font-weight:600; }
+  .zoom { display:flex; align-items:center; gap:2px; border:1px solid var(--line); border-radius:9px; background:var(--panel2); padding:2px; }
+  .zoom button { background:transparent; border:0; color:var(--muted); width:24px; height:24px; border-radius:6px; cursor:pointer; font-size:15px; line-height:1; transition:background .15s, color .15s, transform .1s; }
+  .zoom button:hover { background:var(--panel3); color:var(--text); }
+  .zoom button:active { transform:scale(.88); }
+  .zoom span { font-size:11px; color:var(--muted); min-width:38px; text-align:center; font-variant-numeric:tabular-nums; }
+  main { flex:1 1 auto; min-height:0; padding:14px 18px 16px; display:flex; flex-direction:column; overflow:hidden; }
+  .tab { display:none; flex:1 1 auto; min-height:0; flex-direction:column; gap:12px; }
+  .tab.active { display:flex; animation:tabin .26s var(--ease); }
+  @keyframes tabin { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; flex:0 0 auto; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:var(--r2); padding:11px 14px; animation:cardin .7s var(--ease) both; }
+  .card:nth-child(1){animation-delay:.10s} .card:nth-child(2){animation-delay:.15s} .card:nth-child(3){animation-delay:.20s} .card:nth-child(4){animation-delay:.25s} .card:nth-child(5){animation-delay:.30s} .card:nth-child(6){animation-delay:.35s} .card:nth-child(7){animation-delay:.40s} .card:nth-child(8){animation-delay:.45s}
+  @keyframes cardin { from { opacity:0; transform:translateY(12px) scale(.97); } to { opacity:1; transform:none; } }
+  .card .k { color:var(--muted); font-size:12px; }
+  .card .v { font-size:20px; font-weight:600; margin-top:3px; font-variant-numeric:tabular-nums; letter-spacing:-.01em; }
+  .card .h { color:var(--muted); font-size:11.5px; margin-top:1px; min-height:1.4em; }
+  .banner { display:grid; grid-template-columns:minmax(0,1fr) minmax(240px,40%); gap:28px; align-items:center; padding:18px 22px 18px 24px; border-radius:var(--r); border:1px solid var(--line); background:var(--panel); position:relative; overflow:hidden; flex:0 0 auto; }
+  .banner.ok { --state:#46e0a0; } .banner.warn { --state:#ffb347; } .banner.bad { --state:#ff5f6d; }
+  .banner::before { content:""; position:absolute; inset:0 auto 0 0; width:4px; background:var(--state); transition:background .5s; }
+  .banner .b-title { font:600 19px/1.25 "Segoe UI Variable Display","Segoe UI",sans-serif; }
+  .banner .b-text { color:var(--muted); font-size:12.5px; margin-top:4px; max-width:70ch; }
+  .pct { display:flex; align-items:baseline; justify-content:flex-end; gap:2px; font:300 46px/1 "Segoe UI Variable Display","Segoe UI",sans-serif; font-variant-numeric:tabular-nums; letter-spacing:-.03em; }
+  .pct small { font-size:20px; color:var(--muted); }
+  .meter { position:relative; height:12px; border-radius:99px; background:var(--panel3); overflow:hidden; margin-top:12px; }
+  .meter > i { display:block; height:100%; width:0; border-radius:99px; background:var(--state); box-shadow:0 0 16px var(--state); transition:width 1s var(--ease), background .5s; }
+  .meter::after { content:""; position:absolute; inset:0; background:repeating-linear-gradient(90deg,transparent 0 9px,var(--panel) 9px 11px); }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:var(--r); padding:14px 16px; min-height:0; }
+  .panel-head { display:flex; align-items:center; gap:10px; margin-bottom:10px; flex:0 0 auto; }
+  .panel-head h2, .panel h2 { font-size:14px; margin:0; font-weight:600; }
+  .panel-head .muted { margin-left:auto; font-size:11.5px; }
+  .overview-grid { display:grid; grid-template-columns:1.5fr 1fr; gap:12px; flex:1 1 auto; min-height:0; }
+  .overview-grid .panel { display:flex; flex-direction:column; overflow:hidden; }
+  .table-wrap { overflow:auto; flex:1 1 auto; min-height:0; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  th, td { text-align:left; padding:7px 10px; border-bottom:1px solid rgba(33,45,61,.8); white-space:nowrap; }
+  th { color:var(--muted); font-weight:500; position:sticky; top:0; background:var(--panel); z-index:1; font-size:12px; transition:color .15s; }
+  th[data-sort] { cursor:pointer; } th[data-sort]:hover { color:var(--text); }
+  th.sorted { color:var(--accent); }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  td.db { background:linear-gradient(90deg,rgba(92,200,255,.16) var(--w,0%),transparent var(--w,0%)); }
+  tbody tr { cursor:default; }
+  tbody tr:hover td { background-color:rgba(92,200,255,.06); }
+  tbody tr.selected td { background-color:rgba(92,200,255,.13); }
+  tbody tr.selected td:first-child { box-shadow:inset 3px 0 0 var(--accent); }
+  tbody tr.clickable { cursor:pointer; }
+  td.name { white-space:normal; max-width:300px; word-break:break-word; }
+  td.wrap { white-space:normal; word-break:break-word; }
+  .pill { display:inline-flex; align-items:center; gap:5px; padding:1px 8px; border-radius:99px; font-size:11.5px; border:1px solid var(--line2); background:var(--panel2); color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .pill.warn { color:var(--warn); border-color:rgba(255,179,71,.4); background:rgba(255,179,71,.08); }
+  .pill.bad { color:var(--bad); border-color:rgba(255,95,109,.45); background:rgba(255,95,109,.09); }
+  .pill.ok { color:var(--ok); border-color:rgba(70,224,160,.4); background:rgba(70,224,160,.08); }
+  .pill.accent { color:var(--accent); border-color:rgba(92,200,255,.4); background:rgba(92,200,255,.08); }
+  .pill.risk::before { content:""; width:6px; height:6px; border-radius:50%; background:currentColor; }
+  .pill.risk.low { color:var(--muted); }
+  button.btn { background:var(--panel2); color:var(--text); border:1px solid var(--line2); border-radius:var(--r3); padding:6px 12px; cursor:pointer; font:inherit; font-size:12.5px; white-space:nowrap; transition:border-color .18s, background .18s, transform .12s var(--ease), box-shadow .18s; }
+  button.btn:hover { border-color:var(--accent); background:var(--panel3); }
+  button.btn:active { transform:scale(.96); }
+  button.btn:disabled { opacity:.45; cursor:default; transform:none; border-color:var(--line2); }
+  button.btn.primary { background:linear-gradient(180deg,#3a98ff,#2478e6); border-color:#4aa3ff; color:#fff; box-shadow:0 2px 10px rgba(47,143,255,.28), inset 0 1px 0 rgba(255,255,255,.2); }
+  button.btn.primary:hover { box-shadow:0 4px 16px rgba(47,143,255,.45), inset 0 1px 0 rgba(255,255,255,.25); filter:brightness(1.08); }
+  button.btn.danger { background:#5c1b24; border-color:#a8323f; color:#ffd5d9; }
+  button.btn.danger:hover { background:#7a232f; border-color:var(--bad); }
+  button.btn.danger-ghost { color:#ff9ea8; border-color:rgba(255,95,109,.4); background:transparent; }
+  button.btn.danger-ghost:hover { background:rgba(255,95,109,.1); border-color:var(--bad); }
+  button.btn.small { padding:3px 9px; font-size:12px; }
+  input, select { background:var(--panel2); color:var(--text); border:1px solid var(--line2); border-radius:var(--r3); padding:7px 10px; font:inherit; font-size:13px; outline:none; transition:border-color .18s, box-shadow .18s; }
+  input:focus, select:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(92,200,255,.16); }
+  input::placeholder { color:#5d6f86; }
+  select { appearance:none; padding-right:28px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%238497ae' stroke-width='1.6'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 10px center; cursor:pointer; }
+  .toolbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; flex:0 0 auto; }
+  .toolbar input#proc-filter { width:280px; padding-left:32px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%238497ae' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='6' cy='6' r='4.5'/%3E%3Cpath d='M9.5 9.5L13 13'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:10px center; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .muted { color:var(--muted); } .small { font-size:12px; } .mono { font-family:"Cascadia Mono",Consolas,ui-monospace,monospace; font-size:12px; }
+  .status { color:var(--muted); font-size:12px; }
+  .status.ok { color:var(--ok); } .status.bad { color:var(--bad); }
+  .split { display:grid; grid-template-columns:minmax(0,1fr) 410px; gap:12px; flex:1 1 auto; min-height:0; }
+  .table-panel { display:flex; flex-direction:column; overflow:hidden; padding:0; }
+  .table-panel th { padding-top:10px; }
+  .side { display:flex; flex-direction:column; gap:12px; overflow:auto; min-height:0; padding-right:2px; }
+  .side .panel { flex:0 0 auto; }
+  #proc-analysis { animation:tabin .3s var(--ease); }
+  .empty { color:var(--muted); font-size:13px; padding:22px 8px; text-align:center; line-height:1.65; }
+  .proc-title { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:2px; }
+  .proc-title h2 { font-size:16px; }
+  .kv { display:grid; grid-template-columns:112px minmax(0,1fr); gap:5px 12px; font-size:12.5px; margin-top:10px; }
+  .kv dt { color:var(--muted); } .kv dd { margin:0; word-break:break-word; white-space:normal; }
+  .actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; padding-top:12px; border-top:1px solid var(--line); }
+  .reasons { margin:6px 0 0; padding-left:18px; font-size:12.5px; }
+  .reasons li { margin-bottom:3px; }
+  h3 { font-size:13px; margin:14px 0 6px; font-weight:600; }
+  .section-title { margin:6px 0 0; font-size:14px; font-weight:600; }
+  .analysis-risk { display:flex; align-items:center; gap:8px; margin:6px 0; }
+  .verdict-box { border:1px solid var(--line); border-radius:var(--r2); background:var(--panel2); padding:10px 12px; margin-top:6px; font-size:12.5px; }
+  pre { white-space:pre-wrap; word-break:break-word; background:var(--panel2); padding:10px; border-radius:var(--r3); border:1px solid var(--line); margin:6px 0; max-height:220px; overflow:auto; font-size:11.5px; user-select:text; }
+  details summary { transition:color .15s; } details summary:hover { color:var(--text); }
+  a { color:var(--accent); cursor:pointer; text-decoration:none; } a:hover { text-decoration:underline; }
+  .skeleton { display:grid; gap:8px; margin-top:10px; }
+  .skeleton i { display:block; height:12px; border-radius:6px; background:linear-gradient(90deg,var(--panel2) 25%,var(--panel3) 50%,var(--panel2) 75%); background-size:200% 100%; animation:shimmer 1.2s linear infinite; }
+  .skeleton i:nth-child(2) { width:80%; } .skeleton i:nth-child(3) { width:55%; }
+  @keyframes shimmer { to { background-position:-200% 0; } }
+  .list { overflow:auto; flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:7px; }
+  .attn-item { display:flex; align-items:center; gap:10px; padding:8px 10px; border:1px solid var(--line); border-radius:var(--r2); background:var(--panel2); transition:border-color .18s, background .18s; }
+  .attn-item:hover { border-color:var(--line2); background:var(--panel3); }
+  .attn-item .info { min-width:0; flex:1; }
+  .attn-item .nm { font-weight:600; font-size:12.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .attn-item .sub { color:var(--muted); font-size:11.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .providers-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(420px,1fr)); gap:12px; }
+  .provider-card { background:var(--panel); border:1px solid var(--line); border-radius:var(--r); padding:14px 16px; display:flex; flex-direction:column; gap:10px; transition:border-color .2s; }
+  .provider-card:hover, .provider-card:focus-within { border-color:var(--line2); }
+  .provider-head { display:flex; align-items:center; gap:8px; justify-content:space-between; }
+  .provider-head .ph-left { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px 12px; }
+  .form-grid label, .form-row label, .field { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--muted); }
+  .form-grid label.wide { grid-column:1 / -1; }
+  .form-grid input, .form-grid select { width:100%; }
+  .inline { display:flex; gap:6px; align-items:center; } .inline input { flex:1 1 auto; min-width:0; }
+  .provider-foot { display:flex; align-items:center; gap:7px; flex-wrap:wrap; padding-top:10px; border-top:1px solid var(--line); }
+  .form-row { margin-bottom:12px; }
+  .checkbox { display:inline-flex; gap:9px; align-items:center; color:var(--muted); font-size:12.5px; cursor:pointer; transition:color .15s; }
+  .checkbox:hover { color:var(--text); }
+  .checkbox input { appearance:none; flex:0 0 auto; width:30px; height:18px; padding:0; border-radius:99px; background:var(--panel3); border:1px solid var(--line2); position:relative; cursor:pointer; transition:background .22s, border-color .22s; }
+  .checkbox input::before { content:""; position:absolute; top:2px; left:2px; width:12px; height:12px; border-radius:50%; background:var(--muted); transition:transform .28s var(--ease), background .22s; }
+  .checkbox input:checked { background:var(--accent2); border-color:var(--accent); }
+  .checkbox input:checked::before { transform:translateX(12px); background:#fff; }
+  .checkbox.big { color:var(--text); font-size:13px; }
+  .intel-row { display:grid; grid-template-columns:230px minmax(0,1fr) 130px; gap:12px; align-items:center; padding:10px 0; border-bottom:1px solid var(--line); }
+  .intel-row:last-of-type { border-bottom:0; }
+  .zoom-hint { color:var(--muted); font-size:11.5px; }
+  .disk-output { flex:1 1 auto; min-height:0; overflow:auto; }
+  .disk-output h2 { font-size:17px; margin:0 0 4px; }
+  .ctx-menu { position:fixed; display:none; z-index:1000; min-width:240px; background:rgba(21,29,41,.96); backdrop-filter:blur(12px); border:1px solid var(--line2); border-radius:12px; padding:5px; box-shadow:0 18px 40px rgba(0,0,0,.6); animation:pop .16s var(--ease); transform-origin:top left; }
+  @keyframes pop { from { opacity:0; transform:scale(.94) translateY(-4px); } to { opacity:1; transform:none; } }
+  .ctx-item { display:block; width:100%; text-align:left; background:transparent; border:0; color:var(--text); padding:7px 11px; border-radius:7px; cursor:pointer; font:inherit; font-size:12.5px; transition:background .12s, padding-left .15s var(--ease); }
+  .ctx-item:hover { background:var(--panel3); padding-left:14px; }
+  .ctx-item.accent { color:#8fd8ff; }
+  .ctx-item.danger { color:#ff9ea8; } .ctx-item.danger:hover { background:#4a1c24; }
+  .ctx-item:disabled { opacity:.4; cursor:default; padding-left:11px; }
+  .ctx-sep { height:1px; background:var(--line); margin:4px 6px; }
+  #toasts { position:fixed; right:18px; bottom:18px; display:flex; flex-direction:column; gap:8px; z-index:2000; max-width:420px; }
+  .toast { position:relative; overflow:hidden; background:var(--panel3); border:1px solid var(--line2); border-left:3px solid var(--accent); border-radius:var(--r2); padding:10px 14px; font-size:12.5px; box-shadow:0 12px 30px rgba(0,0,0,.5); animation:toastin .4s var(--ease); }
+  .toast::after { content:""; position:absolute; left:0; bottom:0; height:2px; width:100%; background:currentColor; opacity:.35; transform-origin:left; animation:drain 4.8s linear forwards; }
+  .toast { color:var(--text); }
+  .toast.ok { border-left-color:var(--ok); } .toast.bad { border-left-color:var(--bad); }
+  .toast.ok::after { background:var(--ok); } .toast.bad::after { background:var(--bad); }
+  .toast.out { animation:toastout .3s var(--ease) forwards; }
+  @keyframes toastin { from { transform:translateX(30px); opacity:0; } to { transform:none; opacity:1; } }
+  @keyframes toastout { to { transform:translateX(30px); opacity:0; } }
+  @keyframes drain { to { transform:scaleX(0); } }
+  ::-webkit-scrollbar { width:10px; height:10px; } ::-webkit-scrollbar-thumb { background:#28374e; border-radius:8px; border:2px solid var(--panel); } ::-webkit-scrollbar-thumb:hover { background:#3a4f6f; } ::-webkit-scrollbar-track { background:transparent; }
+  @media (max-width:1180px) { .split { grid-template-columns:minmax(0,1fr) 340px; } header .sub { display:none; } .intel-row { grid-template-columns:190px minmax(0,1fr) 120px; } }
+  @media (max-width:980px) { .overview-grid, .split { grid-template-columns:1fr; grid-template-rows:minmax(0,1fr) minmax(0,1fr); } .banner { grid-template-columns:1fr; gap:12px; } .side { flex-direction:row; overflow-x:auto; } .side .panel { min-width:320px; } nav button { padding:6px 9px; } .providers-grid { grid-template-columns:1fr; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration:.01ms !important; animation-delay:0s !important; transition-duration:.01ms !important; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo"><img src="logo.png" alt="RustRam" /></div>
+    <div><h1>RustRam</h1><div class="sub">факты собирает код · объясняет ИИ · решает пользователь</div></div>
+  </div>
+  <div class="live-pill" id="live-pill"><i></i><span id="live-text">подключение…</span></div>
+  <nav id="nav"><i class="nav-ind" id="nav-ind"></i>
+    <button data-tab="overview" class="active">Обзор</button>
+    <button data-tab="processes">Процессы</button>
+    <button data-tab="disk">Диск</button>
+    <button data-tab="journal">Журнал</button>
+    <button data-tab="settings">Настройки</button>
+  </nav>
+  <div class="zoom" title="Масштаб интерфейса (Ctrl + колесо мыши)">
+    <button data-zoom="-1">−</button><span id="zoom-label">100%</span><button data-zoom="1">+</button>
+  </div>
+</header>
+<main>
+  <section id="tab-overview" class="tab active">
+    <div class="banner" id="mem-banner"></div>
+    <div class="cards" id="memory-cards"></div>
+    <div class="overview-grid">
+      <div class="panel">
+        <div class="panel-head"><h2>Приложения по памяти</h2><span class="muted">нажмите на строку — откроются процессы приложения</span></div>
+        <div class="table-wrap"><table id="groups-table"></table></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Требуют внимания</h2><span class="muted" id="risk-summary"></span></div>
+        <div class="list" id="attention-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-processes" class="tab">
+    <div class="toolbar">
+      <input id="proc-filter" placeholder="Поиск по имени, приложению, PID" />
+      <select id="proc-cat">
+        <option value="all">Все категории</option>
+        <option value="apps">Приложения и помощники</option>
+        <option value="system">Системные</option>
+        <option value="unknown">Неизвестные</option>
+        <option value="risky">Только риск ≥ 30</option>
+      </select>
+      <label class="checkbox"><input type="checkbox" id="only-risky" /> только с риском</label>
+      <span class="status" id="proc-status"></span>
+      <span class="zoom-hint" style="margin-left:auto">Правый клик по процессу — действия: сжать память, пауза, эко-режим, остановить</span>
+    </div>
+    <div class="split">
+      <div class="panel table-panel">
+        <div class="table-wrap" id="proc-wrap">
+          <table id="proc-table">
+            <thead><tr>
+              <th class="num" data-sort="pid">PID</th>
+              <th data-sort="name">Имя</th>
+              <th data-sort="app">Приложение</th>
+              <th class="num" data-sort="private_bytes">Память</th>
+              <th class="num" data-sort="working_set">Рабочий набор</th>
+              <th class="num" data-sort="cpu_percent">CPU</th>
+              <th class="num" data-sort="risk_score">Риск</th>
+            </tr></thead>
+            <tbody id="proc-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <aside class="side">
+        <div class="panel" id="proc-details"><div class="empty">Выберите процесс в таблице.</div></div>
+        <div class="panel" id="proc-analysis" style="display:none"></div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="tab-disk" class="tab">
+    <div class="panel" style="flex:0 0 auto">
+      <div class="row" style="margin-bottom:8px">
+        <input id="disk-path" placeholder="Папка, например C:\Users\Имя\Downloads или D:\проекты" style="flex:1 1 300px; min-width:240px" />
+        <button class="btn primary" id="disk-scan">Сканировать</button>
+        <button class="btn" id="disk-snapshot">Снимок</button>
+        <button class="btn" id="disk-diff">Сравнить снимки</button>
+      </div>
+      <div class="row">
+        <span class="muted small">Очистка кэша:</span>
+        <select id="clean-level">
+          <option value="safe">Кэш и временные файлы — безопасно</option>
+          <option value="recreatable">Кэши сборки и зависимостей — пересоздаётся</option>
+          <option value="tool">Штатные инструменты Windows — только план</option>
+        </select>
+        <button class="btn" id="clean-plan-btn">Показать план очистки</button>
+        <button class="btn danger" id="clean-apply-btn">Очистить кэш в корзину</button>
+        <span class="status" id="disk-status"></span>
+        <span class="zoom-hint" style="margin-left:auto">Удаление только в корзину. Сначала посмотрите план.</span>
+      </div>
+    </div>
+    <div class="panel disk-output" id="disk-result"><span class="muted">Введите путь и нажмите «Сканировать».</span></div>
+  </section>
+
+  <section id="tab-journal" class="tab">
+    <div class="panel" style="flex:1 1 auto; display:flex; flex-direction:column; overflow:hidden">
+      <div class="panel-head"><h2>Журнал действий и откат</h2><span class="muted" id="journal-status"></span></div>
+      <div class="table-wrap" id="journal-list"></div>
+    </div>
+  </section>
+
+  <section id="tab-settings" class="tab">
+    <div id="settings-body" style="overflow:auto; flex:1 1 auto; display:flex; flex-direction:column; gap:12px; padding-right:2px"><div class="panel">Загрузка…</div></div>
+  </section>
+</main>
+<div id="ctx-menu" class="ctx-menu"></div>
+<div id="toasts"></div>
+<script>
+const invoke = (cmd, args = {}) => window.__TAURI__.core.invoke(cmd, args);
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = (b) => { b = Number(b || 0); const u = ["Б","КБ","МБ","ГБ","ТБ"]; let i = 0; while (b >= 1024 && i < 4) { b /= 1024; i++; } return i === 0 ? b + " " + u[0] : b.toFixed(1) + " " + u[i]; };
+const ts = (t) => new Date(t * 1000).toLocaleString("ru-RU");
+const catLabel = { system_critical:"системный критичный", system_optional:"системный необязательный", application:"приложение", background_helper:"фоновый помощник", unknown:"неизвестный" };
+
+const state = { live:null, lastTs:0, tab:"overview", selectedPid:null, analysisPid:null, liveBusy:false, sort:{key:"private_bytes", dir:-1}, journalBusy:false, cleanPlan:null, update:null, updateBusy:false };
+
+// ---------- toast ----------
+function toast(text, ok = true) {
+  const el = document.createElement("div");
+  el.className = "toast " + (ok ? "ok" : "bad");
+  el.textContent = text;
+  $("toasts").appendChild(el);
+  setTimeout(() => el.classList.add("out"), 4800); setTimeout(() => el.remove(), 5100);
+}
+
+// ---------- zoom ----------
+let scale = parseFloat(localStorage.getItem("rr-scale") || "1");
+if (!(scale >= 0.6 && scale <= 2)) scale = 1;
+function applyZoom() {
+  document.documentElement.style.zoom = String(scale);
+  $("zoom-label").textContent = Math.round(scale * 100) + "%";
+  localStorage.setItem("rr-scale", String(scale));
+}
+function setScale(v) { scale = Math.max(0.6, Math.min(2, Math.round(v * 10) / 10)); applyZoom(); }
+applyZoom();
+document.querySelectorAll("[data-zoom]").forEach(b => b.addEventListener("click", () => setScale(scale + Number(b.dataset.zoom) * 0.1)));
+window.addEventListener("wheel", (e) => { if (e.ctrlKey) { e.preventDefault(); setScale(scale + (e.deltaY < 0 ? 0.1 : -0.1)); } }, { passive:false });
+
+// ---------- tabs ----------
+function moveInd() {
+  const a = document.querySelector("nav button.active"), i = $("nav-ind");
+  if (a && i) { i.style.width = a.offsetWidth + "px"; i.style.transform = "translateX(" + a.offsetLeft + "px)"; }
+}
+function switchTab(name) {
+  state.tab = name;
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  document.querySelectorAll("section.tab").forEach(s => s.classList.toggle("active", s.id === "tab-" + name));
+  hideCtx(); moveInd();
+  if (name === "overview" && state.live) renderOverview();
+  if (name === "processes" && state.live) renderProcesses();
+  if (name === "journal") loadJournal();
+  if (name === "settings") loadSettings();
+}
+document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+// ---------- live loop ----------
+async function tickLive() {
+  if (state.liveBusy) return;
+  state.liveBusy = true;
+  try {
+    const o = await invoke("get_overview");
+    state.live = o;
+    state.lastTs = Date.now();
+    $("live-pill").classList.remove("err");
+    const m = o.memory;
+    const pct = m.total_physical ? Math.round(m.used_physical / m.total_physical * 100) : 0;
+    $("live-text").textContent = "живые данные · " + new Date(state.lastTs).toLocaleTimeString("ru-RU") + " · RAM " + pct + "%";
+    if (state.tab === "overview") renderOverview();
+    if (state.tab === "processes") renderProcesses();
+    if (state.tab === "journal") loadJournal();
+  } catch (e) {
+    $("live-pill").classList.add("err");
+    $("live-text").textContent = "ошибка сбора данных";
+    if (state.tab === "processes") $("proc-status").textContent = "ошибка: " + e;
+  } finally {
+    state.liveBusy = false;
+    setTimeout(tickLive, 1200);
+  }
+}
+
+// ---------- keyboard / context ----------
+function hideCtx() { $("ctx-menu").style.display = "none"; }
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") hideCtx();
+  const k = e.key.toLowerCase();
+  if (e.key === "F5" || (e.ctrlKey && (k === "r" || k === "p" || k === "s"))) { e.preventDefault(); return; }
+  if (e.ctrlKey && (e.key === "=" || e.key === "+")) { e.preventDefault(); setScale(scale + 0.1); }
+  if (e.ctrlKey && e.key === "-") { e.preventDefault(); setScale(scale - 0.1); }
+  if (e.ctrlKey && e.key === "0") { e.preventDefault(); setScale(1); }
+});
+document.addEventListener("contextmenu", (e) => {
+  if (e.target.closest("input, textarea, select")) return; // нативный меню для полей ввода
+  const row = e.target.closest("tr[data-pid]");
+  if (row && state.tab === "processes" && state.live) {
+    const p = state.live.processes.find(x => x.pid === Number(row.dataset.pid));
+    if (p) { showProcessMenu(e, p); return; }
+  }
+  e.preventDefault();
+});
+document.addEventListener("mousedown", (e) => { if (!e.target.closest("#ctx-menu")) hideCtx(); });
+
+function showProcessMenu(e, p) {
+  e.preventDefault();
+  const menu = $("ctx-menu");
+  const autostartName = p.autostart && p.autostart_names && p.autostart_names.length ? p.autostart_names[0] : "";
+  const items = [
+    { label:"Разобрать с ИИ", act:"analyze", cls:"accent" },
+    { sep:true },
+    { label:"Сжать память (working set)", act:"trim" },
+    { label:"Эко-режим (низкий приоритет)", act:"eco" },
+    { label:"Приостановить процесс", act:"suspend" },
+    { label:"Продолжить процесс", act:"resume" },
+  ];
+  if (autostartName) items.push({ sep:true }, { label:"Выключить автозагрузку", act:"autostart", name:autostartName });
+  if (p.exe) items.push({ label:"Открыть расположение файла", act:"open-folder", path:p.exe });
+  items.push({ sep:true }, { label:"Копировать PID", act:"copy-pid" }, { label:"Копировать путь к файлу", act:"copy-path", disabled:!p.exe }, { sep:true }, { label:"Остановить процесс", act:"kill", cls:"danger" });
+  menu.innerHTML = items.map(it => it.sep ? '<div class="ctx-sep"></div>' :
+    `<button class="ctx-item ${it.cls || ""}" data-ctx-act="${it.act}" data-pid="${p.pid}" ${it.disabled ? "disabled" : ""} data-name="${esc(it.name || "")}" data-path="${esc(it.path || "")}">${esc(it.label)}</button>`).join("");
+  menu.style.display = "block";
+  const r = menu.getBoundingClientRect();
+  menu.style.left = Math.max(6, Math.min(e.clientX, window.innerWidth - r.width - 8)) + "px";
+  menu.style.top = Math.max(6, Math.min(e.clientY, window.innerHeight - r.height - 8)) + "px";
+}
+
+// ---------- overview ----------
+function renderOverview() {
+  const o = state.live; if (!o) return;
+  const m = o.memory;
+  const pct = m.total_physical ? Math.round(m.used_physical / m.total_physical * 100) : 0;
+  const topGroup = o.groups && o.groups.length ? o.groups[0] : null;
+  const cls = pct >= 90 ? "bad" : pct >= 75 ? "warn" : "ok";
+  const title = pct >= 90 ? "Память почти заполнена" : pct >= 75 ? "Память используется активно" : "Памяти достаточно";
+  const text = `Занято ${pct}% (${fmt(m.used_physical)} из ${fmt(m.total_physical)}). ` +
+    (topGroup ? `Больше всего занимает «${topGroup.app}» — ${fmt(topGroup.private_bytes)} (${topGroup.count} проц.). ` : "") +
+    `Процессов: ${o.processes.length}.`;
+  const hero = $("mem-banner");
+  if (!hero.firstElementChild) hero.innerHTML = '<div><div class="b-title"></div><div class="b-text"></div></div><div><div class="pct"><span id="hero-pct">0</span><small>%</small></div><div class="meter"><i id="hero-bar"></i></div></div>';
+  hero.className = "banner " + cls;
+  hero.querySelector(".b-title").textContent = title;
+  hero.querySelector(".b-text").textContent = text;
+  $("hero-pct").textContent = pct;
+  requestAnimationFrame(() => { $("hero-bar").style.width = Math.min(100, pct) + "%"; });
+
+  const cards = [
+    ["Всего RAM", fmt(m.total_physical), "физическая память"],
+    ["Занято", fmt(m.used_physical), pct + "% RAM"],
+    ["Свободно", fmt(m.available_physical), "доступно системами"],
+    ["Кэш Windows", fmt(m.cached), "System Cache"],
+    ["Commit / предел", fmt(m.commit_total) + " / " + fmt(m.commit_limit), "выделенная память"],
+    ["Пул невыгружаемый", fmt(m.nonpaged_pool), "драйверы ядра"],
+    ["Пул выгружаемый", fmt(m.paged_pool), ""],
+    ["Процессы (раб. набор)", fmt(m.process_working_set_sum), m.process_count + " процессов"],
+  ];
+  const host = $("memory-cards");
+  if (host.children.length !== cards.length) host.innerHTML = cards.map(() => '<div class="card"><div class="k"></div><div class="v"></div><div class="h"></div></div>').join("");
+  cards.forEach(([k, v, h], i) => { const c = host.children[i]; [k, v, h].forEach((t, j) => { if (c.children[j].textContent !== t) c.children[j].textContent = t; }); });
+
+  const groups = o.groups || [];
+  const maxG = Math.max(1, ...groups.slice(0, 25).map(g => g.private_bytes || 0));
+  $("groups-table").innerHTML = `<thead><tr><th>Приложение</th><th>Категория</th><th class="num">Проц.</th><th class="num">Private</th><th class="num">Раб. набор</th><th class="num">Риск</th></tr></thead><tbody>` +
+    groups.slice(0, 25).map(g => `<tr class="clickable" data-act="group-filter" data-app="${esc(g.app)}">
+      <td class="name">${esc(g.app)}</td>
+      <td class="muted small">${esc(catLabel[g.category] || g.category)}</td>
+      <td class="num">${g.count}</td>
+      <td class="num db" style="--w:${Math.round((g.private_bytes || 0) / maxG * 100)}%">${fmt(g.private_bytes)}</td>
+      <td class="num">${fmt(g.working_set)}</td>
+      <td class="num">${riskPill(g.max_risk)}</td></tr>`).join("") + "</tbody>";
+
+  const risky = o.processes.filter(p => p.risk_score >= 30).sort((a, b) => b.risk_score - a.risk_score);
+  const high = risky.filter(p => p.risk_score >= 60).length;
+  $("risk-summary").textContent = risky.length ? `высокий: ${high}, средний: ${risky.length - high}` : "нет процессов с риском ≥ 30";
+  $("attention-list").innerHTML = risky.length ? risky.slice(0, 10).map(p => `<div class="attn-item">
+      <div class="info"><div class="nm">${esc(p.name)} <span class="muted small">PID ${p.pid}</span></div><div class="sub">${esc(p.app)}${p.signature && p.signature.valid ? "" : " · без валидной подписи"}</div></div>
+      ${riskPill(p.risk_score)}
+      <button class="btn small" data-act="analyze" data-pid="${p.pid}">Разобрать</button>
+    </div>`).join("") : `<div class="empty">Процессов с повышенным риском не найдено.<br>Риск оценивается по подписи, издателю, имени, пути, службам и автозагрузке.</div>`;
+}
+function riskPill(score) {
+  const cls = score >= 60 ? "bad" : score >= 30 ? "warn" : "low";
+  return `<span class="pill risk ${cls}">${score}</span>`;
+}
+
+// ---------- processes ----------
+$("proc-filter").addEventListener("input", () => { renderProcesses(); });
+$("only-risky").addEventListener("change", () => { renderProcesses(); });
+$("proc-cat").addEventListener("change", () => { renderProcesses(); });
+document.querySelectorAll("#proc-table th[data-sort]").forEach(th => th.addEventListener("click", () => {
+  const key = th.dataset.sort;
+  if (state.sort.key === key) state.sort.dir *= -1; else { state.sort = { key, dir: key === "name" || key === "app" ? 1 : -1 }; }
+  renderProcesses();
+}));
+$("proc-body").addEventListener("click", (e) => {
+  const row = e.target.closest("tr[data-pid]");
+  if (row) selectProcess(Number(row.dataset.pid), false);
+});
+$("proc-body").addEventListener("contextmenu", (e) => {
+  e.stopPropagation();
+  const row = e.target.closest("tr[data-pid]");
+  if (!row || !state.live) return;
+  const p = state.live.processes.find(x => x.pid === Number(row.dataset.pid));
+  if (p) showProcessMenu(e, p);
+});
+
+function filteredProcesses() {
+  const f = $("proc-filter").value.trim().toLowerCase();
+  const risky = $("only-risky").checked;
+  const cat = $("proc-cat").value;
+  let list = state.live.processes.filter(p => {
+    if (f && !(p.name.toLowerCase().includes(f) || (p.app || "").toLowerCase().includes(f) || String(p.pid).includes(f))) return false;
+    if (risky && p.risk_score < 30) return false;
+    if (cat === "risky" && p.risk_score < 30) return false;
+    if (cat === "apps" && !["application", "background_helper"].includes(p.category)) return false;
+    if (cat === "system" && !["system_critical", "system_optional"].includes(p.category)) return false;
+    if (cat === "unknown" && p.category !== "unknown") return false;
+    return true;
+  });
+  const key = state.sort.key, dir = state.sort.dir;
+  list.sort((a, b) => {
+    const va = a[key], vb = b[key];
+    if (typeof va === "string" || typeof vb === "string") return String(va ?? "").localeCompare(String(vb ?? ""), "ru") * dir;
+    return ((va ?? 0) - (vb ?? 0)) * dir;
+  });
+  return list;
+}
+
+function renderProcesses() {
+  if (!state.live) return;
+  document.querySelectorAll("#proc-table th[data-sort]").forEach(th => {
+    th.classList.toggle("sorted", th.dataset.sort === state.sort.key);
+    th.textContent = th.textContent.replace(/ [▲▼]$/, "") + (th.dataset.sort === state.sort.key ? (state.sort.dir > 0 ? " ▲" : " ▼") : "");
+  });
+  const wrap = $("proc-wrap");
+  const scrollTop = wrap.scrollTop;
+  const list = filteredProcesses();
+  const maxP = Math.max(1, ...list.slice(0, 400).map(p => p.private_bytes || 0));
+  const rows = list.slice(0, 400).map(p => `<tr data-pid="${p.pid}" class="${p.pid === state.selectedPid ? "selected" : ""}">
+      <td class="num">${p.pid}</td>
+      <td class="name"><b>${esc(p.name)}</b>${p.known ? "" : ' <span class="pill warn">нет в базе</span>'}${p.autostart ? ' <span class="pill accent" title="Автозагрузка">авто</span>' : ""}</td>
+      <td class="name muted">${esc(p.app)}</td>
+      <td class="num db" style="--w:${Math.round((p.private_bytes || 0) / maxP * 100)}%">${fmt(p.private_bytes)}</td>
+      <td class="num">${fmt(p.working_set)}</td>
+      <td class="num">${Number(p.cpu_percent || 0).toFixed(1)}%</td>
+      <td class="num">${riskPill(p.risk_score)}</td>
+    </tr>`).join("");
+  $("proc-body").innerHTML = rows || `<tr><td colspan="7"><div class="empty">Ничего не найдено по текущему фильтру.</div></td></tr>`;
+  wrap.scrollTop = scrollTop;
+  $("proc-status").textContent = `показано ${Math.min(list.length, 400)} из ${state.live.processes.length} · обновляется автоматически`;
+  renderDetails();
+}
+
+function selectProcess(pid, openAnalysis) {
+  state.selectedPid = pid;
+  state.analysisPid = null;
+  $("proc-analysis").style.display = "none";
+  $("proc-analysis").innerHTML = "";
+  if (state.tab !== "processes") switchTab("processes");
+  renderProcesses();
+  if (openAnalysis) analyzePid(pid);
+}
+
+function renderDetails() {
+  const panel = $("proc-details");
+  if (state.selectedPid == null) {
+    panel.innerHTML = `<div class="empty">Выберите процесс в таблице.<br>Правый клик по строке открывает меню действий: сжать память, пауза, эко-режим, остановить.</div>`;
+    return;
+  }
+  const p = state.live ? state.live.processes.find(x => x.pid === state.selectedPid) : null;
+  if (!p) { panel.innerHTML = `<div class="empty">Процесс PID ${state.selectedPid} завершён.</div>`; return; }
+  const sig = p.signature || {};
+  const sigText = sig.valid ? `действительна${sig.publisher ? " · " + esc(sig.publisher) : ""}` : sig.signed ? "недействительна" : "отсутствует";
+  const auto = p.autostart ? (p.autostart_names || []).join(", ") : "нет";
+  const conns = p.connections || [];
+  panel.innerHTML = `
+    <div class="proc-title"><h2>${esc(p.name)}</h2><span class="pill">PID ${p.pid}</span> ${riskPill(p.risk_score)}</div>
+    <div class="muted small">${esc(p.app)} · ${esc(catLabel[p.category] || p.category)}</div>
+    <dl class="kv">
+      <dt>Файл</dt><dd class="mono">${esc(p.exe || "недоступен")}</dd>
+      <dt>Командная строка</dt><dd class="mono">${esc(p.cmdline || "—")}</dd>
+      <dt>Пользователь</dt><dd>${esc(p.user || "—")}</dd>
+      <dt>Родитель</dt><dd>${p.parent_name ? esc(p.parent_name) + ` (PID ${p.parent_pid})` : "—"}</dd>
+      <dt>Память</dt><dd>private ${fmt(p.private_bytes)} · рабочий набор ${fmt(p.working_set)} · commit ${fmt(p.commit)}</dd>
+      <dt>CPU</dt><dd>${Number(p.cpu_percent || 0).toFixed(1)}%</dd>
+      <dt>Подпись</dt><dd>${sigText}</dd>
+      ${p.sha256 ? `<dt>SHA-256</dt><dd class="mono" style="font-size:11px">${esc(p.sha256)}</dd>` : ""}
+      <dt>Службы</dt><dd>${p.services && p.services.length ? esc(p.services.join(", ")) : "—"}</dd>
+      <dt>Автозагрузка</dt><dd>${esc(auto)}</dd>
+      <dt>Соединения</dt><dd>${conns.length ? conns.slice(0, 6).map(c => esc(`${c.protocol} ${c.local} → ${c.remote} ${c.state}`)).join("<br>") : "—"}</dd>
+    </dl>
+    <div class="actions">
+      <button class="btn primary" data-act="analyze" data-pid="${p.pid}">Разбор с ИИ</button>
+      <button class="btn" data-act="trim" data-pid="${p.pid}">Сжать память</button>
+      <button class="btn" data-act="eco" data-pid="${p.pid}">Эко-режим</button>
+      <button class="btn" data-act="suspend" data-pid="${p.pid}">Пауза</button>
+      <button class="btn" data-act="resume" data-pid="${p.pid}">Продолжить</button>
+      ${p.autostart ? `<button class="btn" data-act="autostart" data-name="${esc((p.autostart_names || [""])[0] || "")}">Автозагрузка: выкл</button>` : ""}
+      ${p.exe ? `<button class="btn" data-act="open-folder" data-path="${esc(p.exe)}">Открыть папку</button>` : ""}
+      <button class="btn danger" data-act="kill" data-pid="${p.pid}">Остановить</button>
+    </div>`;
+}
+
+async function analyzePid(pid) {
+  state.analysisPid = pid;
+  const box = $("proc-analysis");
+  box.style.display = "block";
+  box.innerHTML = `<div class="panel-head"><h2>Разбор и вердикт</h2><button class="btn small" data-act="close-analysis">×</button></div>
+    <div class="muted small">Собираю факты, проверяю репутацию и запрашиваю ИИ. Это может занять до 30 секунд…</div><div class="skeleton"><i></i><i></i><i></i></div>`;
+  try {
+    // Respect the saved "local only" setting instead of forcing cloud/web.
+    const localOnly = !!(state.settings && state.settings.local_only);
+    const a = await invoke("analyze_process", { pid, useAi:!localOnly, useWeb:!localOnly, localOnly });
+    if (state.analysisPid !== pid) return;
+    renderAnalysis(a);
+  } catch (e) {
+    if (state.analysisPid !== pid) return;
+    box.innerHTML = `<div class="panel-head"><h2>Разбор и вердикт</h2><button class="btn small" data-act="close-analysis">×</button></div><div class="status bad">Ошибка: ${esc(e)}</div>`;
+  }
+}
+
+function renderAnalysis(a) {
+  const box = $("proc-analysis");
+  const p = a.process, r = a.assessment;
+  const levelLabel = { safe:"спокойно", check:"проверить", detailed:"детальный разбор" }[r.level] || r.level;
+  let html = `<div class="panel-head"><h2>Разбор и вердикт</h2><button class="btn small" data-act="close-analysis">×</button></div>`;
+  html += `<div class="analysis-risk">${riskPill(r.score)}<b>${esc(levelLabel)}</b><span class="muted small">правила RustRam: ${r.score} баллов</span></div>`;
+  html += (r.reasons || []).length ? `<ul class="reasons">${r.reasons.map(x => `<li><b>${x.points > 0 ? "+" : ""}${x.points}</b> — ${esc(x.factor)}: <span class="muted">${esc(x.detail)}</span></li>`).join("")}</ul>` : `<div class="muted small">Правила не нашли подозрительных признаков.</div>`;
+
+  html += `<h3>Вердикт ИИ</h3>`;
+  if (a.ai) {
+    const v = a.ai.verdict;
+    const cls = v.risk === "Dangerous" ? "bad" : v.risk === "Suspicious" ? "warn" : v.risk === "Safe" ? "ok" : "";
+    const riskRu = { Safe:"безопасно", Suspicious:"подозрительно", Dangerous:"опасно", Unknown:"неизвестно" }[v.risk] || v.risk;
+    const sugg = { Keep:"оставить как есть", Stop:"остановить процесс", DisableAutostart:"отключить автозагрузку", Scan:"проверить Microsoft Defender" }[v.suggestion] || v.suggestion;
+    html += `<div class="verdict-box">
+      <div class="analysis-risk"><span class="pill ${cls}">${esc(riskRu)}</span><span class="muted small">провайдер: ${esc(a.ai.provider)}${a.ai.cached ? " · из кэша" : ""}</span></div>
+      <div>${esc(v.what_it_is)}</div>
+      ${v.app ? `<div style="margin-top:4px">Приложение: <b>${esc(v.app)}</b></div>` : ""}
+      ${(v.reasons || []).length ? `<ul class="reasons">${v.reasons.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+      <div style="margin-top:6px">Совет: <b>${esc(sugg)}</b></div>
+      ${(v.risk === "Suspicious" || v.risk === "Dangerous") ? `<div class="muted small" style="margin-top:6px">RustRam не антивирус и сам файл не удаляет. Для проверки используйте Microsoft Defender.</div>` : ""}
+    </div>`;
+  } else if (a.ai_error) {
+    html += `<div class="verdict-box"><div class="status bad">ИИ-вердикт недоступен</div><div class="muted small" style="margin-top:4px">${esc(a.ai_error)}</div><div class="muted small" style="margin-top:6px">Проверьте провайдера, модель и API-ключ в разделе «Настройки».</div></div>`;
+  } else {
+    html += `<div class="muted small">ИИ-анализ не требуется.</div>`;
+  }
+
+  html += `<h3>Репутация и веб</h3>`;
+  if (a.local_only) html += `<div class="muted small">Режим «только локально»: облако и веб-поиск выключены.</div>`;
+  if (a.intel) {
+    const vt = a.intel.vt;
+    if (vt) html += vt.found ? `<div class="verdict-box">VirusTotal: <span class="pill ${vt.malicious ? "bad" : "ok"}">${vt.malicious} вредоносных</span> <span class="muted small">подозрительных ${vt.suspicious}, безопасных ${vt.harmless}</span><br><a data-act="open-url" data-url="${esc(vt.permalink)}">${esc(vt.permalink)}</a></div>` : `<div class="verdict-box">VirusTotal: хеш в базе не найден${vt.permalink ? `<br><a data-act="open-url" data-url="${esc(vt.permalink)}">${esc(vt.permalink)}</a>` : ""}</div>`;
+    (a.intel.notes || []).forEach(n => html += `<div class="muted small" style="margin-top:4px">${esc(n)}</div>`);
+    (a.intel.snippets || []).slice(0, 5).forEach(s => html += `<div style="margin-top:7px"><a data-act="open-url" data-url="${esc(s.url)}">${esc(s.title)}</a><div class="muted small">${esc(s.snippet)}</div></div>`);
+  }
+  html += `<details style="margin-top:10px"><summary class="muted small" style="cursor:pointer">Что уходит провайдеру (санитизированные факты)</summary><pre>${esc(JSON.stringify(a.facts_for_ai, null, 2))}</pre><div class="muted small">Пароли, имена пользователей и токены из командной строки вырезаны. Файл целиком никуда не отправляется.</div></details>`;
+  box.innerHTML = html;
+}
+
+// ---------- actions ----------
+async function performAction(act, pid, ds = {}) {
+  const p = state.live ? state.live.processes.find(x => x.pid === pid) : null;
+  const action = async (kind, label) => {
+    if (!confirm(`${label} ${p ? p.name + " (PID " + p.pid + ")" : "PID " + pid}?`)) return;
+    try {
+      const res = await invoke("process_action", { kind, pid, apply:true });
+      toast((res.ok ? "Готово: " : "Ошибка: ") + res.message, res.ok);
+    } catch (e) { toast("Ошибка: " + e, false); }
+  };
+  if (act === "analyze") { selectProcess(pid, true); return; }
+  if (act === "trim") { await action("empty_working_set", "Сжать память процесса"); return; }
+  if (act === "eco") { await action("eco", "Включить эко-режим для"); return; }
+  if (act === "suspend") { await action("suspend", "Приостановить процесс"); return; }
+  if (act === "resume") { await action("resume", "Продолжить процесс"); return; }
+  if (act === "kill") { await action("kill", "Остановить процесс"); return; }
+  if (act === "autostart") {
+    const name = ds.name || (p && p.autostart_names && p.autostart_names[0]) || "";
+    if (!name) { toast("У процесса нет записи автозагрузки", false); return; }
+    if (!confirm(`Выключить автозагрузку «${name}»? Вернуть можно кнопкой «Откат» в журнале.`)) return;
+    try {
+      const res = await invoke("disable_autostart", { name, apply:true });
+      toast((res.ok ? "Готово: " : "Ошибка: ") + res.message, res.ok);
+    } catch (e) { toast("Ошибка: " + e, false); }
+    return;
+  }
+  if (act === "open-folder") {
+    if (!ds.path) return;
+    try { await invoke("open_in_explorer", { path: ds.path }); } catch (e) { toast("Ошибка: " + e, false); }
+    return;
+  }
+  if (act === "copy-pid") { try { await invoke("copy_text", { text: String(pid) }); toast("PID скопирован", true); } catch (e) { toast("Ошибка: " + e, false); } return; }
+  if (act === "copy-path") { if (ds.path) { try { await invoke("copy_text", { text: ds.path }); toast("Путь скопирован", true); } catch (e) { toast("Ошибка: " + e, false); } } return; }
+}
+
+document.addEventListener("click", async (e) => {
+  const ctxBtn = e.target.closest("[data-ctx-act]");
+  if (ctxBtn) {
+    hideCtx();
+    await performAction(ctxBtn.dataset.ctxAct, Number(ctxBtn.dataset.pid), ctxBtn.dataset);
+    return;
+  }
+  const el = e.target.closest("[data-act]");
+  if (!el) return;
+  const act = el.dataset.act;
+  if (act === "group-filter") {
+    const app = el.dataset.app || "";
+    $("proc-filter").value = app.replace(/ \(неизвестно\)$/, "");
+    switchTab("processes");
+    renderProcesses();
+    return;
+  }
+  if (act === "open-url") {
+    e.preventDefault();
+    try { await invoke("open_url", { url: el.dataset.url }); } catch (err) { toast("Не удалось открыть ссылку: " + err, false); }
+    return;
+  }
+  if (act === "close-analysis") { state.analysisPid = null; $("proc-analysis").style.display = "none"; return; }
+  if (act === "undo") {
+    const id = Number(el.dataset.id);
+    if (!confirm("Отменить действие #" + id + "?")) return;
+    try {
+      const res = await invoke("undo_action", { id });
+      toast((res.ok ? "Готово: " : "Ошибка: ") + res.message, res.ok);
+      loadJournal(true);
+    } catch (err) { toast("Ошибка: " + err, false); }
+    return;
+  }
+  await performAction(act, el.dataset.pid ? Number(el.dataset.pid) : null, el.dataset);
+});
+
+// ---------- disk ----------
+function diskPath() { return $("disk-path").value.trim(); }
+function setDisk(html) { $("disk-result").innerHTML = html; }
+$("disk-scan").addEventListener("click", async () => {
+  const path = diskPath(); if (!path) return toast("Укажите путь", false);
+  $("disk-status").textContent = "сканирование…";
+  try {
+    const s = await invoke("scan_disk", { path });
+    let html = `<h2>${esc(s.root)} — ${fmt(s.total_size)} в ${s.total_files} файлах</h2><h3>Верхний уровень</h3><table><tr><th>Путь</th><th class="num">Размер</th><th class="num">Файлов</th></tr>` +
+      s.top.slice(0, 25).map(t => `<tr><td class="name">${esc(t.path)}</td><td class="num">${fmt(t.size)}</td><td class="num">${t.files}</td></tr>`).join("") + `</table>`;
+    if (s.categories.length) {
+      html += `<h3>Категории очистки</h3><table><tr><th>Уровень</th><th>Правило</th><th class="num">Размер</th><th class="num">Файлов</th><th>Описание</th></tr>` +
+        s.categories.map(c => `<tr><td><span class="pill">${esc(c.level)}</span></td><td>${esc(c.rule_id)}</td><td class="num">${fmt(c.size)}</td><td class="num">${c.files}</td><td class="name">${esc(c.description)}</td></tr>`).join("") + `</table>`;
+    }
+    html += `<h3>Крупнейшие файлы</h3>` + s.largest.slice(0, 10).map(f => `<div class="mono">${fmt(f.size).padStart(10)}  ${esc(f.path)}</div>`).join("");
+    setDisk(html);
+    $("disk-status").textContent = "готово";
+  } catch (e) { $("disk-status").textContent = "ошибка: " + e; }
+});
+$("disk-snapshot").addEventListener("click", async () => {
+  const path = diskPath(); if (!path) return toast("Укажите путь", false);
+  $("disk-status").textContent = "сохранение снимка…";
+  try { const r = await invoke("snapshot_disk", { path }); $("disk-status").textContent = `снимок #${r.id} сохранён: ${fmt(r.total_size)}`; }
+  catch (e) { $("disk-status").textContent = "ошибка: " + e; }
+});
+$("disk-diff").addEventListener("click", async () => {
+  const path = diskPath(); if (!path) return toast("Укажите путь", false);
+  $("disk-status").textContent = "сравнение…";
+  try {
+    const r = await invoke("disk_diff", { path });
+    if (!r.diff) { setDisk(`<span class="muted">${esc(r.message || "нет данных")}</span>`); $("disk-status").textContent = ""; return; }
+    const d = r.diff;
+    let html = `<h2>${esc(d.root)}</h2><div>${esc(ts(d.old_taken_at))} → ${esc(ts(d.new_taken_at))}: ${fmt(d.old_total)} → ${fmt(d.new_total)}</div><table><tr><th>Путь</th><th class="num">Было</th><th class="num">Стало</th><th class="num">Изменение</th></tr>` +
+      d.rows.map(x => `<tr><td class="name">${esc(x.path)}</td><td class="num">${fmt(x.old_size)}</td><td class="num">${fmt(x.new_size)}</td><td class="num" style="color:${x.delta > 0 ? "var(--warn)" : "var(--ok)"}">${x.delta > 0 ? "+" : ""}${fmt(Math.abs(x.delta))}</td></tr>`).join("") + `</table>`;
+    setDisk(html);
+    $("disk-status").textContent = "готово";
+  } catch (e) { $("disk-status").textContent = "ошибка: " + e; }
+});
+$("clean-plan-btn").addEventListener("click", async () => {
+  const level = $("clean-level").value, root = diskPath() || null;
+  $("disk-status").textContent = "построение плана…";
+  try {
+    const r = await invoke("clean_plan", { level, root });
+    state.cleanPlan = { level, root, items: r.items };
+    const canApply = level === "safe" || level === "recreatable";
+    const name = { safe: "Кэш и временные файлы", recreatable: "Кэши сборки и зависимостей", tool: "Штатные инструменты Windows" }[level] || level;
+    let html = `<h2>${esc(name)}: ${r.items.length} объектов, ${fmt(r.total_size)}</h2>`;
+    if (!r.items.length) {
+      setDisk(html + `<div class="muted">Ничего не найдено — чистить нечего.</div>`);
+      $("disk-status").textContent = "план готов (ничего не удалено)";
+      return;
+    }
+    if (canApply) {
+      html += `<div class="row" style="margin:6px 0">
+        <button class="btn small" id="clean-all-chk">Выбрать всё</button>
+        <button class="btn small" id="clean-none-chk">Снять всё</button>
+        <span class="muted small" id="clean-selected-info"></span>
+        <button class="btn danger small" id="clean-selected-btn" style="margin-left:auto">Отправить выбранное в корзину</button>
+      </div>`;
+    }
+    html += `<div id="clean-list">` + r.items.map(i => `<label style="display:flex;gap:8px;align-items:flex-start;padding:3px 0;cursor:pointer">
+      ${canApply ? `<input type="checkbox" class="clean-chk" data-path="${esc(i.path)}" data-size="${i.size}" checked style="margin-top:3px">` : ""}
+      <span><span class="pill">${esc(i.rule_id)}</span> <b>${fmt(i.size)}</b> ${esc(i.path)}${i.cost ? `<div class="muted small">цена: ${esc(i.cost)}</div>` : ""}${i.tool ? `<div class="mono">инструмент: ${esc(i.tool)}</div>` : ""}</span></label>`).join("") + `</div>`;
+    html += `<div class="muted small" style="margin-top:8px">План ничего не удаляет. Удаление возможно только в корзину.${canApply ? "" : " Запуск инструментов — из CLI: rustram actions run-tool &lt;id&gt; --apply"}</div>`;
+    setDisk(html);
+    if (canApply) {
+      $("clean-all-chk").onclick = () => { document.querySelectorAll(".clean-chk").forEach(c => c.checked = true); updateCleanSelected(); };
+      $("clean-none-chk").onclick = () => { document.querySelectorAll(".clean-chk").forEach(c => c.checked = false); updateCleanSelected(); };
+      $("clean-list").onchange = updateCleanSelected;
+      $("clean-selected-btn").onclick = () => applyCleanSelected();
+      updateCleanSelected();
+    }
+    $("disk-status").textContent = "план готов (ничего не удалено)";
+  } catch (e) { $("disk-status").textContent = "ошибка: " + e; }
+});
+function updateCleanSelected() {
+  const chks = Array.from(document.querySelectorAll(".clean-chk"));
+  const sel = chks.filter(c => c.checked);
+  const size = sel.reduce((s, c) => s + Number(c.dataset.size || 0), 0);
+  const info = $("clean-selected-info");
+  if (info) info.textContent = `выбрано: ${sel.length} из ${chks.length} · ${fmt(size)}`;
+  const btn = $("clean-selected-btn");
+  if (btn) { btn.disabled = !sel.length; btn.textContent = `Отправить выбранное в корзину (${sel.length})`; }
+}
+async function applyCleanSelected() {
+  const plan = state.cleanPlan; if (!plan || !plan.items) return;
+  const chks = Array.from(document.querySelectorAll(".clean-chk"));
+  const sel = chks.filter(c => c.checked);
+  if (!sel.length) return toast("Ничего не выбрано", false);
+  const chosen = new Set(sel.map(c => c.dataset.path));
+  // Send exactly the previewed items: no recomputation, no TOCTOU window.
+  const items = plan.items.filter(i => chosen.has(i.path));
+  const size = items.reduce((s, i) => s + (i.size || 0), 0);
+  if (!confirm(`Отправить в корзину выбранные объекты: ${items.length} шт., ${fmt(size)}?`)) return;
+  $("disk-status").textContent = "очистка…";
+  try {
+    const r = await invoke("apply_clean_plan", { items });
+    const o = r.outcome;
+    let html = `<h2>Очистка кэша завершена</h2><div>В корзину отправлено: ${o.removed.length}, освободится после очистки корзины: <b>${fmt(o.freed_bytes)}</b></div>`;
+    if (o.failed.length) html += `<div class="muted">Не удалось: ${o.failed.length}</div>`;
+    setDisk(html);
+    state.cleanPlan = null;
+    $("disk-status").textContent = "готово";
+  } catch (e) { $("disk-status").textContent = "ошибка: " + e; }
+}
+$("clean-apply-btn").addEventListener("click", async () => {
+  const level = $("clean-level").value;
+  if (level === "tool") return toast("Уровень «Штатные инструменты Windows» запускается из CLI: rustram actions run-tool <id> --apply", false);
+  const label = level === "safe" ? "Кэш и временные файлы" : "Кэши сборки и зависимостей";
+  if (!confirm(`Отправить в корзину всё по разделу «${label}»? Сначала посмотрите план.`)) return;
+  const root = diskPath() || null;
+  $("disk-status").textContent = "очистка…";
+  try {
+    // Use the previewed plan when available; otherwise build one now so the
+    // backend never decides what to delete on its own.
+    let items = state.cleanPlan && state.cleanPlan.level === level && state.cleanPlan.root === root
+      ? state.cleanPlan.items : null;
+    if (!items) {
+      const preview = await invoke("clean_plan", { level, root });
+      items = preview.items;
+      state.cleanPlan = { level, root, items };
+    }
+    if (!items.length) { $("disk-status").textContent = "ничего не найдено"; return; }
+    const r = await invoke("apply_clean_plan", { items });
+    const o = r.outcome;
+    let html = `<h2>Очистка кэша завершена</h2><div>В корзину отправлено: ${o.removed.length}, освободится после очистки корзины: <b>${fmt(o.freed_bytes)}</b></div>`;
+    if (o.failed.length) html += `<div class="muted">Не удалось: ${o.failed.length}</div>`;
+    setDisk(html);
+    state.cleanPlan = null;
+    $("disk-status").textContent = "готово";
+  } catch (e) { $("disk-status").textContent = "ошибка: " + e; }
+});
+
+// ---------- journal ----------
+async function loadJournal(silent) {
+  if (state.journalBusy) return;
+  state.journalBusy = true;
+  if (!silent) $("journal-status").textContent = "загрузка…";
+  try {
+    const rows = await invoke("list_actions", { limit: 100 });
+    if (!rows.length) { $("journal-list").innerHTML = `<div class="empty">Журнал пуст. Действия появятся здесь, их можно будет откатить.</div>`; $("journal-status").textContent = ""; return; }
+    $("journal-list").innerHTML = `<table><thead><tr><th>ID</th><th>Время</th><th>Действие</th><th>Цель</th><th>Результат</th><th></th></tr></thead><tbody>` +
+      rows.map(r => `<tr><td>${r.id}</td><td>${esc(ts(r.ts))}</td><td>${esc(r.action)}</td><td class="name">${esc(r.target)}</td><td class="wrap">${r.undone ? '<span class="pill">отменено</span> ' : ""}${r.ok ? "" : '<span class="pill bad">ошибка</span> '}${esc(r.detail)}</td>
+      <td>${r.ok && !r.undone && ["stop_service","disable_service","enable_service","disable_autostart","suspend_process"].includes(r.action) ? `<button class="btn small" data-act="undo" data-id="${r.id}">Откат</button>` : ""}</td></tr>`).join("") + `</tbody></table>`;
+    $("journal-status").textContent = `записей: ${rows.length} · обновляется автоматически`;
+  } catch (e) { $("journal-status").textContent = "ошибка: " + e; }
+  finally { state.journalBusy = false; }
+}
+
+// ---------- updates ----------
+function renderUpdate(s) {
+  const status = $("update-status"), details = $("update-details"), install = $("update-install");
+  $("update-current").textContent = `Текущая версия: ${esc(s.current_version || "?")}`;
+  if (status) { status.textContent = s.message || ""; status.className = "status" + (s.update_available ? " ok" : ""); }
+  if (install) install.disabled = !s.update_available;
+  const r = s.release;
+  if (!r) { details.innerHTML = `<div>${esc(s.message || "Нет данных о релизах")}</div>`; return; }
+  const asset = (r.assets || []).find(a => /\.zip$/i.test(a.name));
+  const published = r.published_at ? new Date(r.published_at).toLocaleString("ru-RU") : "дата неизвестна";
+  details.innerHTML = `<div>Последний релиз: <b>${esc(r.tag)}</b> · ${esc(published)}</div>` +
+    (asset ? `<div class="muted">Архив: ${esc(asset.name)} · ${fmt(asset.size)}</div>` : "") +
+    (r.notes ? `<div class="muted" style="margin-top:6px;white-space:pre-wrap;max-height:140px;overflow:auto">${esc(r.notes)}</div>` : "");
+}
+
+async function checkForUpdate() {
+  if (state.updateBusy) return;
+  state.updateBusy = true;
+  const btn = $("update-check"), status = $("update-status");
+  if (btn) btn.disabled = true;
+  if (status) status.textContent = "проверка GitHub…";
+  try {
+    const s = await invoke("check_update");
+    state.update = s;
+    renderUpdate(s);
+    toast(s.message, s.update_available);
+  } catch (e) {
+    if (status) { status.textContent = "ошибка: " + e; status.className = "status bad"; }
+    toast("Не удалось проверить обновления: " + e, false);
+  } finally {
+    state.updateBusy = false;
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function installUpdate() {
+  if (state.updateBusy) return;
+  state.updateBusy = true;
+  const btn = $("update-install"), status = $("update-status");
+  if (btn) btn.disabled = true;
+  if (status) status.textContent = "скачивание и проверка SHA-256…";
+  try {
+    const r = await invoke("install_update");
+    if (status) { status.textContent = r.message; status.className = "status ok"; }
+    toast(`Обновление ${r.version} установится после закрытия`, true);
+    setTimeout(() => invoke("close_for_update").catch(() => {}), 1200);
+  } catch (e) {
+    if (status) { status.textContent = "ошибка: " + e; status.className = "status bad"; }
+    toast("Ошибка обновления: " + e, false);
+    state.updateBusy = false;
+    if (btn) btn.disabled = false;
+  }
+}
+
+// ---------- settings ----------
+const prettyName = (n) => ({ local:"Ollama (локально)", lmstudio:"LM Studio (локально)", groq:"Groq", openrouter:"OpenRouter", gemini:"Google Gemini", nvidia:"NVIDIA NIM", openai:"OpenAI", claude:"Anthropic Claude" }[n] || n);
+
+async function loadSettings() {
+  try {
+    const c = await invoke("get_config_info");
+    state.settings = c;
+    renderSettings(c);
+  } catch (e) {
+    $("settings-body").innerHTML = `<div class="panel"><div class="status bad">Ошибка: ${esc(e)}</div></div>`;
+  }
+}
+
+function renderSettings(c) {
+  const providers = [...c.providers].sort((a, b) => (b.is_default - a.is_default) || (Number(b.local) - Number(a.local)) || a.name.localeCompare(b.name));
+  const options = providers.map(p => `<option value="${esc(p.name)}" ${p.is_default ? "selected" : ""}>${esc(prettyName(p.name))}${p.local ? " — локальный" : ""}</option>`).join("");
+  const cards = providers.map(p => {
+    const needKey = !p.local;
+    return `<div class="provider-card" data-provider="${esc(p.name)}">
+      <div class="provider-head">
+        <div class="ph-left"><b>${esc(prettyName(p.name))}</b><span class="muted mono">${esc(p.name)}</span>${p.is_default ? '<span class="pill accent">по умолчанию</span>' : ""}${p.local ? '<span class="pill ok">локальный</span>' : ""}</div>
+        <span class="pill ${p.key_present ? "ok" : ""}">${p.local ? "без ключа" : p.key_present ? "ключ сохранён" : "ключа нет"}</span>
+      </div>
+      <div class="form-grid">
+        <label>Тип API<select data-f="kind"><option value="openai" ${p.kind === "openai" ? "selected" : ""}>OpenAI-совместимый</option><option value="anthropic" ${p.kind === "anthropic" ? "selected" : ""}>Anthropic</option></select></label>
+        <label>Модель<div class="inline"><input data-f="model" list="models-${esc(p.name)}" value="${esc(p.model)}" placeholder="имя модели"><datalist id="models-${esc(p.name)}"></datalist><button class="btn small" data-card-act="models" data-provider="${esc(p.name)}">Список</button></div></label>
+        <label class="wide">Базовый URL<input data-f="base_url" value="${esc(p.base_url)}" placeholder="https://…"></label>
+        <label>Переменная окружения для ключа<input data-f="api_key_env" value="${esc(p.api_key_env || "")}" placeholder="необязательно"></label>
+        <label>API-ключ ${p.local ? '<span>(локальному не нужен)</span>' : ""}<div class="inline"><input type="password" autocomplete="off" data-f="api_key" placeholder="${p.key_present ? "ключ сохранён — введите новый для замены" : "вставьте ключ"}"><button class="btn small" data-card-act="save-key" data-provider="${esc(p.name)}">Сохранить</button>${needKey && p.key_present ? `<button class="btn small danger-ghost" data-card-act="clear-key" data-provider="${esc(p.name)}">Удалить</button>` : ""}</div></label>
+      </div>
+      <div class="provider-foot">
+        <button class="btn small" data-card-act="test" data-provider="${esc(p.name)}">Проверить подключение</button>
+        <button class="btn small" data-card-act="make-default" data-provider="${esc(p.name)}" ${p.is_default ? "disabled" : ""}>Сделать основным</button>
+        <span class="status" data-test-status="${esc(p.name)}"></span>
+      </div>
+    </div>`;
+  }).join("");
+
+  const intel = c.intel || {};
+  const ik = c.intel_keys || {};
+  const intelRow = (key, label, placeholder) => `<div class="intel-row" data-intel="${key}">
+      <label class="checkbox"><input type="checkbox" data-i="enabled" ${intel[key] ? "checked" : ""}> ${esc(label)}</label>
+      <div class="inline"><input type="password" autocomplete="off" data-i="key" placeholder="${ik[key] ? "ключ сохранён — введите новый для замены" : placeholder}"><button class="btn small" data-intel-act="save-key" data-key="${key}">Сохранить ключ</button>${ik[key] ? `<button class="btn small danger-ghost" data-intel-act="clear-key" data-key="${key}">Удалить</button>` : ""}</div>
+      <span class="pill ${ik[key] ? "ok" : ""}">${ik[key] ? "ключ сохранён" : "ключа нет"}</span>
+    </div>`;
+
+  $("settings-body").innerHTML = `
+    <div class="panel">
+      <div class="panel-head"><h2>Обновление</h2><span class="muted">GitHub Releases · Narek-D8v/RustRam</span></div>
+      <div id="update-current" class="muted small">Текущая версия: ${esc(c.version || "?")}</div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn small" id="update-check">Проверить обновления</button>
+        <button class="btn small primary" id="update-install" disabled>Скачать и установить</button>
+        <span class="status" id="update-status"></span>
+      </div>
+      <div id="update-details" class="muted small" style="margin-top:8px"></div>
+      <div class="muted small" style="margin-top:6px">Проверка обращается к GitHub API по вашему запросу, даже в режиме «только локально».</div>
+      <div class="row" style="margin-top:6px"><button class="btn small ghost" id="update-releases" style="border:0;background:none;padding:0;color:var(--accent)">Все релизы на GitHub ↗</button></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Общие настройки ИИ</h2></div>
+      <div class="form-row"><label class="checkbox big"><input type="checkbox" id="set-local-only" ${c.local_only ? "checked" : ""}> Режим «только локально» — не отправлять данные в облако и не искать в вебе</label></div>
+      <div class="form-row"><label style="max-width:340px">Провайдер ИИ по умолчанию<select id="set-default">${options}</select></label></div>
+      <div class="row"><button class="btn primary" id="save-ai">Сохранить настройки ИИ</button><span class="status" id="ai-save-status"></span></div>
+      <div class="muted small" style="margin-top:8px">Конфиг: <span class="mono">${esc(c.config_path)}</span> · Права администратора: ${c.elevated ? "есть" : "нет"} · Ключи хранятся в Windows Credential Manager (не в файле конфига).</div>
+    </div>
+    <div class="section-title">Провайдеры и модели</div>
+    <div class="providers-grid">${cards}</div>
+    <div class="panel">
+      <div class="panel-head"><h2>Репутация и веб-поиск</h2><span class="muted">ключи и источники для проверки процессов</span></div>
+      ${intelRow("virustotal", "VirusTotal (проверка по SHA-256)", "ключ VirusTotal")}
+      ${intelRow("brave", "Brave Search", "ключ Brave Search")}
+      ${intelRow("tavily", "Tavily", "ключ Tavily")}
+      <div class="intel-row" data-intel="searxng">
+        <label class="checkbox"><input type="checkbox" data-i="enabled" ${intel.searxng ? "checked" : ""}> SearXNG</label>
+        <input data-i="url" value="${esc(intel.searxng_url || "")}" placeholder="https://searx.example.com">
+        <span class="zoom-hint">свой поисковый сервер</span>
+      </div>
+      <div class="row" style="margin-top:8px"><button class="btn primary" id="save-intel">Сохранить источники</button><span class="status" id="intel-save-status"></span></div>
+    </div>`;
+
+  $("save-ai").addEventListener("click", () => saveAi(false));
+  $("save-intel").addEventListener("click", (e) => saveIntel(e.currentTarget));
+  $("update-check").addEventListener("click", checkForUpdate);
+  $("update-install").addEventListener("click", installUpdate);
+  $("update-releases").addEventListener("click", (e) => {
+    e.preventDefault();
+    const url = (state.update && state.update.releases_url) || "https://github.com/Narek-D8v/RustRam/releases";
+    invoke("open_url", { url }).catch(err => toast("Ошибка открытия ссылки: " + err, false));
+  });
+  if (state.update) renderUpdate(state.update);
+  $("settings-body").onclick = onSettingsClick;
+}
+
+function collectAiSettings() {
+  const providers = [...document.querySelectorAll(".provider-card")].map(card => {
+    const get = (f) => { const el = card.querySelector(`[data-f="${f}"]`); return el ? el.value : ""; };
+    return { name: card.dataset.provider, kind: get("kind"), base_url: get("base_url"), model: get("model"), api_key_env: get("api_key_env"), api_key: get("api_key"), clear_key: card.dataset.clear === "1" };
+  });
+  const fallback = (state.settings && state.settings.fallback || []).filter(f => providers.some(p => p.name === f));
+  return { local_only: $("set-local-only").checked, default_provider: $("set-default").value, fallback, providers };
+}
+
+async function saveAi(quiet) {
+  const status = $("ai-save-status");
+  if (status) status.textContent = "сохранение…";
+  try {
+    const r = await invoke("save_ai_settings", { payload: collectAiSettings() });
+    if (!quiet) toast(r.ok ? "Настройки ИИ сохранены" : "Сохранено, но ключи: " + (r.key_errors || []).join("; "), r.ok);
+    await loadSettings();
+    return true;
+  } catch (e) {
+    toast("Ошибка сохранения: " + e, false);
+    if (status) status.textContent = "ошибка: " + e;
+    return false;
+  }
+}
+
+async function saveIntel(btn) {
+  const status = $("intel-save-status");
+  if (status) status.textContent = "сохранение…";
+  const payload = { virustotal:false, brave:false, tavily:false, searxng:false, searxng_url:"", keys:{}, clear_keys:[] };
+  document.querySelectorAll("[data-intel]").forEach(row => {
+    const key = row.dataset.intel;
+    if (key === "searxng") {
+      payload.searxng = row.querySelector('[data-i="enabled"]').checked;
+      payload.searxng_url = row.querySelector('[data-i="url"]').value;
+      return;
+    }
+    payload[key] = row.querySelector('[data-i="enabled"]').checked;
+    const val = row.querySelector('[data-i="key"]').value.trim();
+    if (val) payload.keys[key] = val;
+    if (row.dataset.clear === "1") payload.clear_keys.push(key);
+  });
+  try {
+    const r = await invoke("save_intel_settings", { payload });
+    toast(r.ok ? "Источники репутации сохранены" : "Сохранено, но ключи: " + (r.key_errors || []).join("; "), r.ok);
+    await loadSettings();
+  } catch (e) {
+    if (status) status.textContent = "ошибка: " + e;
+    toast("Ошибка сохранения: " + e, false);
+  }
+}
+
+async function onSettingsClick(e) {
+  const b = e.target.closest("[data-card-act], [data-intel-act]");
+  if (!b) return;
+  const act = b.dataset.cardAct || b.dataset.intelAct;
+  if (b.dataset.cardAct) {
+    const provider = b.dataset.provider;
+    const card = b.closest(".provider-card");
+    const statusEl = () => document.querySelector(`[data-test-status="${CSS.escape(provider)}"]`);
+    if (act === "make-default") {
+      $("set-default").value = provider;
+      toast("Провайдер выбран основным. Нажмите «Сохранить настройки ИИ».", true);
+      return;
+    }
+    if (act === "clear-key") {
+      card.dataset.clear = "1";
+      await saveAi(true);
+      toast("Ключ удалён для " + provider, true);
+      return;
+    }
+    if (act === "save-key") {
+      const ok = await saveAi(true);
+      if (ok) toast("Сохранено: провайдер " + provider, true);
+      return;
+    }
+    if (act === "models") {
+      const s = statusEl(); if (s) s.textContent = "запрос списка моделей…";
+      try {
+        const r = await invoke("list_models", { provider });
+        const list = document.querySelector(`#models-${CSS.escape(provider)}`);
+        if (list) list.innerHTML = (r.models || []).map(m => `<option value="${esc(m)}">`).join("");
+        const s2 = statusEl(); if (s2) s2.textContent = r.models && r.models.length ? `моделей: ${r.models.length} — выберите из списка` : "провайдер не вернул список моделей";
+      } catch (err) {
+        const s2 = statusEl(); if (s2) s2.textContent = "не удалось: " + err;
+      }
+      return;
+    }
+    if (act === "test") {
+      const s = statusEl(); if (s) s.textContent = "сохранение и проверка…";
+      const ok = await saveAi(true);
+      if (!ok) return;
+      const s2 = statusEl(); if (s2) s2.textContent = "проверка подключения…";
+      try {
+        const r = await invoke("test_ai_provider", { provider });
+        const s3 = statusEl(); if (s3) { s3.textContent = `подключение работает · модель ${r.model} · ответ: ${r.answer}`; s3.className = "status ok"; }
+      } catch (err) {
+        const s3 = statusEl(); if (s3) { s3.textContent = "ошибка: " + err; s3.className = "status bad"; }
+      }
+      return;
+    }
+  }
+  if (b.dataset.intelAct) {
+    const row = b.closest("[data-intel]");
+    if (act === "clear-key") {
+      row.dataset.clear = "1";
+      row.querySelector('[data-i="key"]').value = "";
+      await saveIntel(b);
+      toast("Ключ удалён: " + row.dataset.intel, true);
+      return;
+    }
+    if (act === "save-key") {
+      await saveIntel(b);
+      return;
+    }
+  }
+}
+
+// ---------- start ----------
+moveInd(); setTimeout(moveInd, 80); window.addEventListener("resize", moveInd);
+tickLive();
+loadSettings();
+</script>
+</body>
+</html>
