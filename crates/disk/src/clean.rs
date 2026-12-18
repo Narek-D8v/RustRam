@@ -207,12 +207,12 @@ pub fn apply_clean(items: &[CleanItem], dry_run: bool) -> CleanOutcome {
             out.freed_bytes += item.size;
             continue;
         }
-        match trash::delete(path) {
+        match crate::recycle::recycle(path) {
             Ok(()) => {
                 out.removed.push(item.path.clone());
                 out.freed_bytes += item.size;
             }
-            Err(e) => out.failed.push((item.path.clone(), format!("{}", e))),
+            Err(reason) => out.failed.push((item.path.clone(), reason)),
         }
     }
     out

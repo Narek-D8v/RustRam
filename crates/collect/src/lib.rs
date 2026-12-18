@@ -1,10 +1,12 @@
 //! Collection: processes, memory, signatures, connections, services, autostart.
 
 pub mod autostart;
+pub mod gpu;
 pub mod memory;
 pub mod network;
 pub mod services;
 pub mod signature;
+pub mod startup;
 
 use anyhow::Result;
 use rustram_core::model::{AppGroup, ProcessInfo};
@@ -12,8 +14,10 @@ use rustram_core::{assess_process, Category, MemoryBreakdown, Rules, SignatureIn
 use std::collections::HashMap;
 
 pub use autostart::{list_autostart, AutostartEntry};
+pub use gpu::{gpu_memory, GpuMemory};
 pub use memory::{process_memory, system_memory, ProcMemory};
 pub use services::{list_services, ServiceInfo};
+pub use startup::{audit_startup, collect_startup, profile_matches, StartupEntry};
 pub use signature::{inspect_file_cached, sha256_file, sha256_prefix};
 
 #[derive(Clone, Debug)]

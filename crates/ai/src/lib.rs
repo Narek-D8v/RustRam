@@ -2,7 +2,9 @@
 
 pub mod prompt;
 pub mod provider;
+pub mod startup;
 pub mod verdict;
+pub use startup::{analyze_startup, StartupOutcome, StartupVerdict};
 
 pub use prompt::{build_batch_prompt, build_user_prompt, sanitize_facts, SYSTEM_PROMPT};
 pub use verdict::{parse_verdict, Risk, Suggestion, Verdict};

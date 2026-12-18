@@ -3,6 +3,7 @@
 
 pub mod clean;
 pub mod dupes;
+pub(crate) mod recycle;
 pub mod scan;
 
 pub use clean::{apply_clean, plan_clean, CleanItem, CleanOutcome};

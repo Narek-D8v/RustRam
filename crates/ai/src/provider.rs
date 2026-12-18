@@ -163,14 +163,24 @@ pub async fn list_models(
         .providers
         .get(name)
         .ok_or_else(|| anyhow::anyhow!("провайдер '{}' не найден в конфиге", name))?;
+    let key = rustram_core::secrets::get_api_key(name, Some(pcfg));
+    list_models_for(name, pcfg, key).await
+}
+
+/// List models using an explicit provider config. This supports UI cards that
+/// have not been saved to config.toml yet.
+pub async fn list_models_for(
+    name: &str,
+    pcfg: &rustram_core::config::ProviderConfig,
+    api_key: Option<String>,
+) -> anyhow::Result<Vec<String>> {
     let base = pcfg.base_url_or_default();
     let client = http_client();
-    let key = rustram_core::secrets::get_api_key(name, Some(pcfg));
     let (url, req) = match pcfg.kind.as_str() {
         "anthropic" => {
             let root = base.trim_end_matches('/').trim_end_matches("/messages");
             let url = format!("{}/models?limit=100", root);
-            let key = key.ok_or_else(|| anyhow::anyhow!("нет API-ключа для '{}'", name))?;
+            let key = api_key.ok_or_else(|| anyhow::anyhow!("нет API-ключа для '{}'", name))?;
             let req = client
                 .get(&url)
                 .header("x-api-key", key)
@@ -181,7 +191,7 @@ pub async fn list_models(
             let root = base.trim_end_matches('/').trim_end_matches("/chat/completions");
             let url = format!("{}/models", root);
             let mut req = client.get(&url);
-            if let Some(key) = key {
+            if let Some(key) = api_key {
                 req = req.bearer_auth(key);
             }
             (url, req)
@@ -213,6 +223,36 @@ pub async fn list_models(
     out.sort();
     out.dedup();
     Ok(out)
+}
+
+/// Build a provider from an explicit config payload (used by settings UI
+/// before the provider is saved).
+pub fn build_provider_from_config(
+    name: &str,
+    pcfg: &rustram_core::config::ProviderConfig,
+    api_key: Option<String>,
+) -> anyhow::Result<Box<dyn LlmProvider>> {
+    if pcfg.model.trim().is_empty() {
+        anyhow::bail!("для провайдера '{}' не указана модель", name);
+    }
+    let base_url = pcfg.base_url_or_default();
+    let local = pcfg.is_local();
+    match pcfg.kind.as_str() {
+        "openai" => {
+            if !local && api_key.is_none() {
+                anyhow::bail!(
+                    "нет API-ключа для '{}' (сохраните ключ или задайте переменную окружения)",
+                    name
+                );
+            }
+            Ok(Box::new(OpenAiProvider::new(name, &base_url, &pcfg.model, api_key, local)))
+        }
+        "anthropic" => {
+            let key = api_key.ok_or_else(|| anyhow::anyhow!("нет API-ключа для '{}'", name))?;
+            Ok(Box::new(AnthropicProvider::new(name, &base_url, &pcfg.model, key, local)))
+        }
+        other => anyhow::bail!("неизвестный тип адаптера '{}' у провайдера '{}'", other, name),
+    }
 }
 
 /// Build a provider from config by name.

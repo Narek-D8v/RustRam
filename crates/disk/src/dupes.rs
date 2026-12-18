@@ -120,9 +120,9 @@ pub fn delete_duplicates(groups: &[DuplicateGroup], dry_run: bool) -> (Vec<Strin
                 deleted.push(extra.clone());
                 continue;
             }
-            match trash::delete(path) {
+            match crate::recycle::recycle(path) {
                 Ok(()) => deleted.push(extra.clone()),
-                Err(e) => failed.push((extra.clone(), format!("{}", e))),
+                Err(reason) => failed.push((extra.clone(), reason)),
             }
         }
     }

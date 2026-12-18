@@ -12,7 +12,7 @@
   input, textarea { user-select:text; }
   ::selection { background:rgba(92,200,255,.3); }
   :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
-  header { display:flex; align-items:center; gap:16px; padding:10px 18px; border-bottom:1px solid var(--line); background:rgba(16,22,31,.85); backdrop-filter:blur(10px); flex:0 0 auto; animation:drop .6s var(--ease) both; position:relative; z-index:5; }
+  header { display:flex; align-items:center; gap:16px; padding:10px 18px; border-bottom:1px solid var(--line); background:rgba(16,22,31,.85); backdrop-filter:blur(10px); flex:0 0 auto; position:relative; z-index:5; }
   @keyframes drop { from { opacity:0; transform:translateY(-14px); } to { opacity:1; transform:none; } }
   .brand { display:flex; align-items:center; gap:11px; min-width:0; }
   .logo { width:42px; height:42px; display:flex; align-items:center; justify-content:center; flex:0 0 auto; transition:transform .4s var(--ease); }
@@ -37,11 +37,10 @@
   .zoom span { font-size:11px; color:var(--muted); min-width:38px; text-align:center; font-variant-numeric:tabular-nums; }
   main { flex:1 1 auto; min-height:0; padding:14px 18px 16px; display:flex; flex-direction:column; overflow:hidden; }
   .tab { display:none; flex:1 1 auto; min-height:0; flex-direction:column; gap:12px; }
-  .tab.active { display:flex; animation:tabin .26s var(--ease); }
-  @keyframes tabin { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+  .tab.active { display:flex; animation:tabin .16s ease-out; }
+  @keyframes tabin { from { opacity:0; } to { opacity:1; } }
   .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; flex:0 0 auto; }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:var(--r2); padding:11px 14px; animation:cardin .7s var(--ease) both; }
-  .card:nth-child(1){animation-delay:.10s} .card:nth-child(2){animation-delay:.15s} .card:nth-child(3){animation-delay:.20s} .card:nth-child(4){animation-delay:.25s} .card:nth-child(5){animation-delay:.30s} .card:nth-child(6){animation-delay:.35s} .card:nth-child(7){animation-delay:.40s} .card:nth-child(8){animation-delay:.45s}
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:var(--r2); padding:11px 14px; }
   @keyframes cardin { from { opacity:0; transform:translateY(12px) scale(.97); } to { opacity:1; transform:none; } }
   .card .k { color:var(--muted); font-size:12px; }
   .card .v { font-size:20px; font-weight:600; margin-top:3px; font-variant-numeric:tabular-nums; letter-spacing:-.01em; }
@@ -136,18 +135,21 @@
   .attn-item .info { min-width:0; flex:1; }
   .attn-item .nm { font-weight:600; font-size:12.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .attn-item .sub { color:var(--muted); font-size:11.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .providers-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(420px,1fr)); gap:12px; }
-  .provider-card { background:var(--panel); border:1px solid var(--line); border-radius:var(--r); padding:14px 16px; display:flex; flex-direction:column; gap:10px; transition:border-color .2s; }
+  .providers-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr)); gap:12px; min-width:0; }
+  .provider-card { background:var(--panel); border:1px solid var(--line); border-radius:var(--r); padding:14px 16px; display:flex; flex-direction:column; gap:10px; transition:border-color .2s; min-width:0; overflow:hidden; }
   .provider-card:hover, .provider-card:focus-within { border-color:var(--line2); }
-  .provider-head { display:flex; align-items:center; gap:8px; justify-content:space-between; }
-  .provider-head .ph-left { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
-  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px 12px; }
-  .form-grid label, .form-row label, .field { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--muted); }
+  .provider-head { display:flex; align-items:center; gap:8px; justify-content:space-between; flex-wrap:wrap; }
+  .provider-head .ph-left { display:flex; align-items:center; gap:7px; flex-wrap:wrap; min-width:0; }
+  .form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 12px; min-width:0; }
+  .form-grid label, .form-row label, .field { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--muted); min-width:0; }
   .form-grid label.wide { grid-column:1 / -1; }
-  .form-grid input, .form-grid select { width:100%; }
-  .inline { display:flex; gap:6px; align-items:center; } .inline input { flex:1 1 auto; min-width:0; }
+  .form-grid input, .form-grid select { width:100%; min-width:0; }
+  .inline { display:flex; gap:6px; align-items:center; min-width:0; flex-wrap:wrap; } .inline input { flex:1 1 120px; min-width:0; }
   .provider-foot { display:flex; align-items:center; gap:7px; flex-wrap:wrap; padding-top:10px; border-top:1px solid var(--line); }
+  @media (max-width:760px) { .form-grid { grid-template-columns:1fr; } .form-grid label.wide { grid-column:auto; } }
   .form-row { margin-bottom:12px; }
+  #tab-settings.tab.active { display:block; min-height:0; height:100%; overflow-y:auto !important; overflow-x:hidden; padding-right:4px; }
+  #settings-body { display:flex; flex-direction:column; gap:12px; min-height:min-content; padding-bottom:24px; }
   .checkbox { display:inline-flex; gap:9px; align-items:center; color:var(--muted); font-size:12.5px; cursor:pointer; transition:color .15s; }
   .checkbox:hover { color:var(--text); }
   .checkbox input { appearance:none; flex:0 0 auto; width:30px; height:18px; padding:0; border-radius:99px; background:var(--panel3); border:1px solid var(--line2); position:relative; cursor:pointer; transition:background .22s, border-color .22s; }
@@ -160,13 +162,39 @@
   .zoom-hint { color:var(--muted); font-size:11.5px; }
   .disk-output { flex:1 1 auto; min-height:0; overflow:auto; }
   .disk-output h2 { font-size:17px; margin:0 0 4px; }
+  .disk-output .table-wrap { overflow:auto; max-height:none; }
+  .disk-output table { width:100%; border-collapse:collapse; font-size:12px; }
+  .disk-output th, .disk-output td { padding:5px 8px; border-bottom:1px solid var(--line); text-align:left; }
+  .disk-output th { position:sticky; top:0; background:var(--panel2); z-index:1; }
+  .disk-output a { color:var(--accent); cursor:pointer; }
+  .disk-output .num { white-space:nowrap; text-align:right; }
+  .disk-tabs { display:flex; align-items:center; gap:4px; flex-wrap:nowrap; min-width:0; overflow-x:auto; border-bottom:1px solid var(--line); padding-bottom:6px; }
+  .disk-tab, .disk-tab-add { flex:0 0 auto; }
+  .disk-tab { display:inline-flex; align-items:center; gap:8px; max-width:260px; padding:5px 8px; border:1px solid var(--line); border-radius:7px 7px 0 0; background:var(--panel2); color:var(--muted); cursor:pointer; font:inherit; font-size:12px; }
+  .disk-tab span:first-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .disk-tab.active { background:var(--panel3); color:var(--text); border-color:var(--line2); border-bottom-color:var(--panel3); }
+  .disk-tab .tab-close { border:0; background:none; color:var(--muted); cursor:pointer; padding:0 2px; font-size:14px; line-height:1; }
+  .disk-tab .tab-close:hover { color:var(--bad); }
+  .disk-tab-add { border:1px dashed var(--line2); background:none; color:var(--muted); border-radius:6px; cursor:pointer; padding:4px 8px; font:inherit; }
+  .disk-tab-add:hover { color:var(--accent); border-color:var(--accent); }
+  .disk-breadcrumbs { display:flex; align-items:center; gap:4px; flex-wrap:nowrap; min-width:0; min-height:22px; overflow-x:auto; font-size:12px; }
+  .disk-breadcrumbs button { flex:0 0 auto; white-space:nowrap; }
+  .disk-breadcrumbs button { border:0; background:none; color:var(--muted); cursor:pointer; padding:1px 3px; border-radius:4px; font:inherit; }
+  .disk-breadcrumbs button:hover { color:var(--accent); background:var(--panel3); }
+  .disk-breadcrumbs .sep { color:var(--line2); }
+  .disk-drives-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:10px; }
+  .disk-drive-card { border:1px solid var(--line); border-radius:var(--r2); background:var(--panel2); padding:12px; cursor:pointer; }
+  .disk-drive-card:hover { border-color:var(--accent); }
+  .disk-drive-card .drive-name { font-size:18px; font-weight:700; }
+  .disk-drive-card .drive-bar { height:7px; border-radius:5px; background:var(--panel3); overflow:hidden; margin:8px 0 4px; }
+  .disk-drive-card .drive-bar i { display:block; height:100%; background:var(--accent); }
   .ctx-menu { position:fixed; display:none; z-index:1000; min-width:240px; background:rgba(21,29,41,.96); backdrop-filter:blur(12px); border:1px solid var(--line2); border-radius:12px; padding:5px; box-shadow:0 18px 40px rgba(0,0,0,.6); animation:pop .16s var(--ease); transform-origin:top left; }
   @keyframes pop { from { opacity:0; transform:scale(.94) translateY(-4px); } to { opacity:1; transform:none; } }
   .ctx-item { display:block; width:100%; text-align:left; background:transparent; border:0; color:var(--text); padding:7px 11px; border-radius:7px; cursor:pointer; font:inherit; font-size:12.5px; transition:background .12s, padding-left .15s var(--ease); }
-  .ctx-item:hover { background:var(--panel3); padding-left:14px; }
+  .ctx-item:hover { background:var(--panel3); }
   .ctx-item.accent { color:#8fd8ff; }
   .ctx-item.danger { color:#ff9ea8; } .ctx-item.danger:hover { background:#4a1c24; }
-  .ctx-item:disabled { opacity:.4; cursor:default; padding-left:11px; }
+  .ctx-item:disabled { opacity:.4; cursor:default; }
   .ctx-sep { height:1px; background:var(--line); margin:4px 6px; }
   #toasts { position:fixed; right:18px; bottom:18px; display:flex; flex-direction:column; gap:8px; z-index:2000; max-width:420px; }
   .toast { position:relative; overflow:hidden; background:var(--panel3); border:1px solid var(--line2); border-left:3px solid var(--accent); border-radius:var(--r2); padding:10px 14px; font-size:12.5px; box-shadow:0 12px 30px rgba(0,0,0,.5); animation:toastin .4s var(--ease); }
@@ -182,9 +210,106 @@
   @media (max-width:1180px) { .split { grid-template-columns:minmax(0,1fr) 340px; } header .sub { display:none; } .intel-row { grid-template-columns:190px minmax(0,1fr) 120px; } }
   @media (max-width:980px) { .overview-grid, .split { grid-template-columns:1fr; grid-template-rows:minmax(0,1fr) minmax(0,1fr); } .banner { grid-template-columns:1fr; gap:12px; } .side { flex-direction:row; overflow-x:auto; } .side .panel { min-width:320px; } nav button { padding:6px 9px; } .providers-grid { grid-template-columns:1fr; } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration:.01ms !important; animation-delay:0s !important; transition-duration:.01ms !important; } }
+
+  /* ---- fixes: масштаб, перекрытия, прокрутка ---- */
+  body { display:block; }
+  #app { display:flex; flex-direction:column; height:calc(100vh / var(--ui, 1)); overflow:hidden; zoom:var(--ui, 1); }
+  header { flex-wrap:wrap; row-gap:8px; }
+  .table-wrap { scrollbar-gutter:stable; }
+  #tab-overview.active, #tab-processes.active, #tab-disk.active { overflow-y:auto; overflow-x:hidden; }
+  .overview-grid { min-height:380px; }
+  .split { min-height:380px; }
+  .disk-output { min-height:260px; }
+  #toasts, .toast { pointer-events:none; }
+  .modal { position:fixed; inset:0; z-index:3000; display:flex; align-items:center; justify-content:center; background:rgba(5,8,12,.62); animation:tabin .14s ease-out; }
+  .modal[hidden] { display:none; }
+  .modal-box { width:min(420px, calc(100vw - 32px)); background:var(--panel3); border:1px solid var(--line2); border-radius:var(--r); padding:18px 20px; box-shadow:0 24px 60px rgba(0,0,0,.6); }
+  .modal-text { font-size:13.5px; line-height:1.55; white-space:pre-wrap; word-break:break-word; }
+  .modal-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:16px; }
+  @media (max-width:980px) { .overview-grid { min-height:760px; } .split { min-height:700px; } }
+
+  /* ---- провайдеры ---- */
+  [hidden] { display:none !important; }
+  .add-panel .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { background:var(--panel2); color:var(--text); border:1px dashed var(--line2); border-radius:99px; padding:5px 12px; font:inherit; font-size:12.5px; cursor:pointer; transition:border-color .15s, background .15s, color .15s; }
+  .chip:hover { border-color:var(--accent); color:var(--accent); background:var(--panel3); }
+  .providers-grid { display:flex; flex-direction:column; gap:12px; max-width:920px; }
+  .provider-card { padding:0; gap:0; overflow:visible; }
+  .provider-card.is-default { border-color:rgba(92,200,255,.45); }
+  .provider-card.flash { animation:flash 1.4s ease-out; }
+  @keyframes flash { from { box-shadow:0 0 0 3px rgba(92,200,255,.55); } to { box-shadow:0 0 0 0 transparent; } }
+  .pc-head { display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:12px 16px; border-bottom:1px solid var(--line); }
+  .pc-title { display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-width:0; margin-right:auto; }
+  .pc-title b { font-size:14px; }
+  .pc-actions { display:flex; gap:6px; flex-wrap:wrap; }
+  .pc-body { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:14px 16px; padding:14px 16px; }
+  .fld { display:flex; flex-direction:column; gap:6px; min-width:0; }
+  .fld.wide { grid-column:1 / -1; }
+  .fld .lbl { font-size:12px; color:var(--muted); }
+  .fld .hint { font-size:11.5px; color:var(--muted); min-height:1.2em; }
+  .fld select, .fld input { width:100%; min-width:0; }
+  .fld .inline { flex-wrap:wrap; }
+  .fld .inline > select { flex:1 1 150px; }
+  .fld .inline > input[data-f="api_key"] { flex:1 1 200px; }
+  .fld .inline > button { flex:0 0 auto; }
+  .fld [data-f="model-custom"] { flex:1 1 100% !important; order:3; }
+  .pc-foot { padding:9px 16px; border-top:1px solid var(--line); min-height:38px; display:flex; align-items:center; }
+  @media (max-width:760px) { .pc-body { grid-template-columns:1fr; } }
+
+  /* ---- память: график, проверка, снимки, утечки, автозагрузка ---- */
+  .mem-panel { display:flex; flex-direction:column; gap:8px; flex:0 0 auto; }
+  .mem-graph { width:100%; height:140px; display:block; background:var(--panel2); border:1px solid var(--line); border-radius:var(--r3); }
+  .mem-grid { stroke:var(--line); stroke-width:1; vector-effect:non-scaling-stroke; }
+  .mem-line { fill:none; stroke:var(--accent); stroke-width:2; vector-effect:non-scaling-stroke; }
+  .mem-line.commit { stroke:var(--warn); }
+  .mem-legend { display:flex; gap:16px; flex-wrap:wrap; font-size:12px; color:var(--muted); }
+  .mem-legend i { display:inline-block; width:18px; height:3px; border-radius:2px; background:var(--accent); vertical-align:middle; margin-right:5px; }
+  .mem-legend i.commit { background:var(--warn); }
+  .mem-axis { display:flex; justify-content:space-between; font-size:11px; color:var(--muted); }
+  .tools-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; flex:0 0 auto; }
+  @media (max-width:980px) { .tools-grid { grid-template-columns:1fr; } }
+  .tool-row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .tool-row + .tool-row { margin-top:8px; }
+  .tool-row input[type="number"] { width:100px; }
+  .fit-result { margin-top:8px; font-size:12.5px; }
+  .fit-ok { color:var(--ok); } .fit-bad { color:var(--bad); } .fit-warn { color:var(--warn); }
+  .fit-head { font-weight:600; font-size:13.5px; margin-bottom:4px; }
+  .fit-note { color:var(--muted); font-size:12px; margin-top:6px; }
+  .fit-table { width:100%; margin-top:8px; }
+  .leak-item { display:flex; align-items:center; gap:10px; padding:6px 0; border-bottom:1px solid var(--line); font-size:12.5px; }
+  .leak-item:last-child { border-bottom:0; }
+  .leak-item .grow { color:var(--warn); font-variant-numeric:tabular-nums; margin-left:auto; white-space:nowrap; }
+  #tab-startup.active { overflow-y:auto; overflow-x:hidden; }
+  .startup-panel { flex:0 0 auto; }
+  .startup-cmd { word-break:break-all; color:var(--muted); font-size:11.5px; }
+  .startup-table { width:100%; }
+  .profile-row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-bottom:8px; }
+  @media (max-width:1100px) { .profile-row { grid-template-columns:1fr; } }
+  .profile-card { display:flex; flex-direction:column; gap:8px; justify-content:space-between; background:var(--panel2); border:1px solid var(--line); border-radius:var(--r3); padding:10px 12px; }
+  .profile-actions { display:flex; gap:6px; flex-wrap:wrap; }
+  .audit-box { background:var(--panel2); border:1px solid var(--line); border-radius:var(--r3); padding:10px 12px; margin:10px 0; display:flex; flex-direction:column; gap:8px; }
+  .audit-finding { border-left:3px solid var(--warn); padding:4px 8px; background:var(--panel); border-radius:6px; font-size:12px; }
+  .audit-finding.info { border-left-color:var(--accent); }
+  .audit-list { display:flex; flex-direction:column; gap:5px; max-height:220px; overflow:auto; }
+  .startup-ai { background:var(--panel2); border:1px solid var(--line2); border-radius:var(--r3); padding:10px 12px; margin:10px 0; font-size:12.5px; }
+  .startup-ai .ai-title { font-weight:600; margin-bottom:6px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .badge { display:inline-flex; align-items:center; gap:4px; padding:1px 7px; border-radius:99px; border:1px solid var(--line2); font-size:11px; color:var(--muted); white-space:nowrap; }
+  .badge.quiet { border-color:rgba(92,200,255,.4); color:var(--accent); }
+  .badge.protected { border-color:rgba(255,179,71,.5); color:var(--warn); }
+  .badge.safe { border-color:rgba(70,224,160,.4); color:var(--ok); }
+  .badge.bad { border-color:rgba(255,95,109,.45); color:var(--bad); }
+  .badge.run { border-color:rgba(70,224,160,.4); color:var(--ok); }
+  .startup-cmd { word-break:break-all; color:var(--muted); font-size:11.5px; max-width:420px; }
+  .startup-reason { color:var(--muted); font-size:11.5px; max-width:340px; }
+  .delay-input { width:64px !important; }
+  #startup-filter { flex:1 1 220px; min-width:180px; }
+  .ai-grid { display:grid; grid-template-columns:130px minmax(0,1fr); gap:3px 10px; margin-top:4px; }
+  .ai-grid dt { color:var(--muted); }
+  .audit-actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
 </style>
 </head>
 <body>
+<div id="app">
 <header>
   <div class="brand">
     <div class="logo"><img src="logo.png" alt="RustRam" /></div>
@@ -195,6 +320,7 @@
     <button data-tab="overview" class="active">Обзор</button>
     <button data-tab="processes">Процессы</button>
     <button data-tab="disk">Диск</button>
+    <button data-tab="startup">Автозагрузка</button>
     <button data-tab="journal">Журнал</button>
     <button data-tab="settings">Настройки</button>
   </nav>
@@ -206,6 +332,37 @@
   <section id="tab-overview" class="tab active">
     <div class="banner" id="mem-banner"></div>
     <div class="cards" id="memory-cards"></div>
+    <div class="panel mem-panel">
+      <div class="panel-head"><h2>Память за последний час</h2><span class="muted" id="mem-graph-info"></span></div>
+      <div class="mem-legend"><span><i></i>Занято RAM, %</span><span><i class="commit"></i>Commit, % от предела</span></div>
+      <svg id="mem-graph" class="mem-graph" viewBox="0 0 600 140" preserveAspectRatio="none" role="img" aria-label="График памяти за последний час"></svg>
+      <div class="mem-axis"><span>час назад</span><span>сейчас</span></div>
+    </div>
+    <div class="tools-grid">
+      <div class="panel">
+        <div class="panel-head"><h2>Хватит ли памяти?</h2><span class="muted">перед запуском модели или программы</span></div>
+        <div class="tool-row">
+          <label class="muted small" for="fit-gb">Нужно памяти, ГБ:</label>
+          <input id="fit-gb" type="number" min="0.5" step="0.5" value="8" />
+          <button class="btn primary small" id="fit-check">Проверить</button>
+        </div>
+        <div id="fit-result" class="fit-result"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Снимки памяти «до/после»</h2></div>
+        <div class="muted small">Сохраните снимок до запуска, затем нажмите «Сравнить» — увидите, что выросло.</div>
+        <div class="tool-row">
+          <button class="btn small primary" id="mem-snap-save">Сохранить снимок</button>
+          <button class="btn small" id="mem-snap-diff">Сравнить с прошлым</button>
+          <span class="status" id="mem-snap-status"></span>
+        </div>
+        <div id="mem-diff" class="fit-result"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Утечки памяти (фон)</h2><span class="muted" id="leaks-status"></span></div>
+      <div id="leaks-list" class="muted small">Фоновая проверка раз в минуту: процесс помечается, если выделенная память растёт 5 замеров подряд и выросла на ≥ 100 МБ.</div>
+    </div>
     <div class="overview-grid">
       <div class="panel">
         <div class="panel-head"><h2>Приложения по памяти</h2><span class="muted">нажмите на строку — откроются процессы приложения</span></div>
@@ -257,27 +414,86 @@
   </section>
 
   <section id="tab-disk" class="tab">
-    <div class="panel" style="flex:0 0 auto">
-      <div class="row" style="margin-bottom:8px">
+    <div class="panel" style="flex:0 0 auto; display:flex; flex-direction:column; gap:8px">
+      <div id="disk-tabs" class="disk-tabs"></div>
+      <div class="row" style="gap:6px; flex-wrap:wrap">
+        <button class="btn small" id="disk-back" title="Назад">←</button>
+        <button class="btn small" id="disk-forward" title="Вперёд">→</button>
+        <button class="btn small" id="disk-up" title="На уровень выше">↑</button>
+        <button class="btn small" id="disk-home" title="Список дисков">Диски</button>
+        <select id="disk-drives" style="min-width:240px"><option value="">Диски…</option></select>
         <input id="disk-path" placeholder="Папка, например C:\Users\Имя\Downloads или D:\проекты" style="flex:1 1 300px; min-width:240px" />
-        <button class="btn primary" id="disk-scan">Сканировать</button>
-        <button class="btn" id="disk-snapshot">Снимок</button>
-        <button class="btn" id="disk-diff">Сравнить снимки</button>
+        <button class="btn primary" id="disk-children">Открыть папку</button>
+        <button class="btn" id="disk-scan">Сканировать</button>
+        <button class="btn primary" id="disk-scan-drive">Сканировать весь диск</button>
       </div>
-      <div class="row">
+      <div id="disk-breadcrumbs" class="disk-breadcrumbs"><span class="muted small">Диски</span></div>
+      <div class="row" style="gap:6px; flex-wrap:wrap">
+        <button class="btn small" id="disk-large">Большие файлы</button>
+        <input id="disk-large-mb" type="number" min="1" value="50" style="width:80px" title="Мин. размер, МБ" />
+        <button class="btn small" id="disk-dupes">Дубликаты</button>
+        <input id="disk-dupes-mb" type="number" min="1" value="1" style="width:80px" title="Мин. размер, МБ" />
+        <button class="btn small" id="disk-snapshot">Снимок</button>
+        <button class="btn small" id="disk-diff">Сравнить снимки</button>
+        <button class="btn small" id="disk-open">Открыть в Проводнике</button>
+        <span class="status" id="disk-status"></span>
+      </div>
+      <div class="row" style="gap:6px; flex-wrap:wrap">
         <span class="muted small">Очистка кэша:</span>
         <select id="clean-level">
           <option value="safe">Кэш и временные файлы — безопасно</option>
           <option value="recreatable">Кэши сборки и зависимостей — пересоздаётся</option>
           <option value="tool">Штатные инструменты Windows — только план</option>
         </select>
-        <button class="btn" id="clean-plan-btn">Показать план очистки</button>
-        <button class="btn danger" id="clean-apply-btn">Очистить кэш в корзину</button>
-        <span class="status" id="disk-status"></span>
+        <button class="btn small" id="clean-plan-btn">Показать план</button>
+        <button class="btn small danger" id="clean-apply-btn">Очистить в корзину</button>
         <span class="zoom-hint" style="margin-left:auto">Удаление только в корзину. Сначала посмотрите план.</span>
       </div>
     </div>
-    <div class="panel disk-output" id="disk-result"><span class="muted">Введите путь и нажмите «Сканировать».</span></div>
+    <div class="panel disk-output" id="disk-result"><span class="muted">Выберите диск или введите путь. «Диски» — быстрый старт, «Открыть папку» — навигация без рекурсивного обхода.</span></div>
+  </section>
+
+  <section id="tab-startup" class="tab">
+    <div class="panel startup-panel">
+      <div class="panel-head"><h2>Профили автозапуска</h2><span class="muted" id="startup-counts"></span><button class="btn small" id="startup-refresh">Обновить</button></div>
+      <div class="profile-row">
+        <div class="profile-card">
+          <div><b>Работа / учёба</b><div class="muted small">Отключит игры, обои и виджеты. Мессенджеры и браузеры останутся.</div></div>
+          <div class="profile-actions"><button class="btn small" data-profile-apply="work">Применить</button><button class="btn small ghost" data-profile-restore="work">Вернуть</button></div>
+        </div>
+        <div class="profile-card">
+          <div><b>Игры</b><div class="muted small">Отключит мессенджеры, обои, виджеты и тихий автозапуск браузеров.</div></div>
+          <div class="profile-actions"><button class="btn small" data-profile-apply="games">Применить</button><button class="btn small ghost" data-profile-restore="games">Вернуть</button></div>
+        </div>
+        <div class="profile-card">
+          <div><b>Минимум RAM</b><div class="muted small">Отключит всё безопасное: игры, мессенджеры, обои, автозапуск браузеров. Защищённые записи останутся.</div></div>
+          <div class="profile-actions"><button class="btn small" data-profile-apply="min-ram">Применить</button><button class="btn small ghost" data-profile-restore="min-ram">Вернуть</button></div>
+        </div>
+      </div>
+      <div class="muted small">Перед применением показывается список записей. Отключение обратимо кнопкой «Вернуть» или через «Журнал».</div>
+      <div id="profile-status" class="status"></div>
+    </div>
+    <div class="panel startup-panel">
+      <div class="panel-head"><h2>Автозапуск, задачи и службы</h2><span class="muted" id="startup-status"></span><button class="btn small" id="startup-run-audit">Аудит запуска</button></div>
+      <div class="tool-row">
+        <input id="startup-filter" placeholder="Поиск по имени, команде, пути" />
+        <select id="startup-source">
+          <option value="">Все источники</option>
+          <option value="registry">Реестр</option>
+          <option value="startup_folder">Папка автозагрузки</option>
+          <option value="task">Планировщик задач</option>
+          <option value="service">Службы (Auto)</option>
+          <option value="uwp">UWP / Microsoft Store</option>
+        </select>
+        <label class="checkbox"><input type="checkbox" id="startup-quiet" /> только тихие</label>
+        <label class="checkbox"><input type="checkbox" id="startup-running" /> только запущенные</label>
+        <label class="checkbox"><input type="checkbox" id="startup-safe" /> только безопасные</label>
+        <span class="zoom-hint">Задержка, с: <input id="startup-delay" class="delay-input" type="number" min="5" max="600" value="30" /></span>
+      </div>
+      <div id="startup-audit" class="audit-box" hidden></div>
+      <div id="startup-ai" class="startup-ai" hidden></div>
+      <div id="startup-list" class="table-wrap"></div>
+    </div>
   </section>
 
   <section id="tab-journal" class="tab">
@@ -288,23 +504,50 @@
   </section>
 
   <section id="tab-settings" class="tab">
-    <div id="settings-body" style="overflow:auto; flex:1 1 auto; display:flex; flex-direction:column; gap:12px; padding-right:2px"><div class="panel">Загрузка…</div></div>
+    <div id="settings-body"><div class="panel">Загрузка…</div></div>
   </section>
 </main>
+</div>
 <div id="ctx-menu" class="ctx-menu"></div>
 <div id="toasts"></div>
+<div id="modal" class="modal" hidden><div class="modal-box" role="dialog" aria-modal="true"><div id="modal-text" class="modal-text"></div><div class="modal-actions"><button class="btn" id="modal-cancel">Отмена</button><button class="btn primary" id="modal-ok">Подтвердить</button></div></div></div>
 <script>
 const invoke = (cmd, args = {}) => window.__TAURI__.core.invoke(cmd, args);
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const errText = (e) => { if (e == null) return ""; if (typeof e === "object") { try { return JSON.stringify(e); } catch (_) { return String(e); } } return String(e); };
 const fmt = (b) => { b = Number(b || 0); const u = ["Б","КБ","МБ","ГБ","ТБ"]; let i = 0; while (b >= 1024 && i < 4) { b /= 1024; i++; } return i === 0 ? b + " " + u[0] : b.toFixed(1) + " " + u[i]; };
 const ts = (t) => new Date(t * 1000).toLocaleString("ru-RU");
 const catLabel = { system_critical:"системный критичный", system_optional:"системный необязательный", application:"приложение", background_helper:"фоновый помощник", unknown:"неизвестный" };
 
-const state = { live:null, lastTs:0, tab:"overview", selectedPid:null, analysisPid:null, liveBusy:false, sort:{key:"private_bytes", dir:-1}, journalBusy:false, cleanPlan:null, update:null, updateBusy:false };
+const setHtml = (el, html) => { if (el._h === html) return false; el._h = html; el.innerHTML = html; return true; };
+let pointerHeld = false;
+const busyUI = () => pointerHeld || document.hidden || $("ctx-menu").style.display === "block" || !$("modal").hidden;
+const releasePointer = () => { if (!pointerHeld) return; pointerHeld = false; setTimeout(refreshLive, 60); };
+addEventListener("pointerdown", () => { pointerHeld = true; }, true);
+addEventListener("pointerup", releasePointer, true);
+addEventListener("pointercancel", releasePointer, true);
+addEventListener("blur", releasePointer);
+function refreshLive() {
+  if (!state.live || busyUI()) return;
+  if (state.tab === "overview") renderOverview();
+  if (state.tab === "processes") renderProcesses();
+}
+function ask(text, okLabel = "Подтвердить") {
+  return new Promise((resolve) => {
+    const m = $("modal"), ok = $("modal-ok"), cancel = $("modal-cancel");
+    $("modal-text").textContent = text; ok.textContent = okLabel; m.hidden = false; ok.focus();
+    const done = (v) => { m.hidden = true; ok.onclick = cancel.onclick = m.onmousedown = m.onkeydown = null; resolve(v); };
+    ok.onclick = () => done(true); cancel.onclick = () => done(false);
+    m.onmousedown = (e) => { if (e.target === m) done(false); };
+    m.onkeydown = (e) => { if (e.key === "Escape") done(false); };
+  });
+}
+const state = { live:null, lastTs:0, tab:"overview", selectedPid:null, analysisPid:null, liveBusy:false, sort:{key:"private_bytes", dir:-1}, journalBusy:false, cleanPlan:null, diskDupes:[], diskTabs:[], diskTabIndex:0, update:null, updateBusy:false, startup:null };
 
 // ---------- toast ----------
 function toast(text, ok = true) {
+  const host = $("toasts"); while (host.children.length >= 3) host.firstChild.remove();
   const el = document.createElement("div");
   el.className = "toast " + (ok ? "ok" : "bad");
   el.textContent = text;
@@ -316,7 +559,7 @@ function toast(text, ok = true) {
 let scale = parseFloat(localStorage.getItem("rr-scale") || "1");
 if (!(scale >= 0.6 && scale <= 2)) scale = 1;
 function applyZoom() {
-  document.documentElement.style.zoom = String(scale);
+  document.documentElement.style.setProperty("--ui", String(scale)); requestAnimationFrame(moveInd);
   $("zoom-label").textContent = Math.round(scale * 100) + "%";
   localStorage.setItem("rr-scale", String(scale));
 }
@@ -338,13 +581,19 @@ function switchTab(name) {
   if (name === "overview" && state.live) renderOverview();
   if (name === "processes" && state.live) renderProcesses();
   if (name === "journal") loadJournal();
-  if (name === "settings") loadSettings();
+  if (name === "startup") loadStartup();
+  if (name === "disk") {
+    if (!diskDrives.length) loadDrives(true);
+    else if (!activeDiskTab().html) renderDiskDrives();
+  }
+  if (name === "settings" && !state.settings) loadSettings();
 }
 document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
 
 // ---------- live loop ----------
 async function tickLive() {
   if (state.liveBusy) return;
+  if (document.hidden) { setTimeout(tickLive, 1500); return; }
   state.liveBusy = true;
   try {
     const o = await invoke("get_overview");
@@ -354,16 +603,15 @@ async function tickLive() {
     const m = o.memory;
     const pct = m.total_physical ? Math.round(m.used_physical / m.total_physical * 100) : 0;
     $("live-text").textContent = "живые данные · " + new Date(state.lastTs).toLocaleTimeString("ru-RU") + " · RAM " + pct + "%";
-    if (state.tab === "overview") renderOverview();
-    if (state.tab === "processes") renderProcesses();
-    if (state.tab === "journal") loadJournal();
+    refreshLive();
+    if (state.tab === "journal" && !busyUI()) loadJournal(true);
   } catch (e) {
     $("live-pill").classList.add("err");
     $("live-text").textContent = "ошибка сбора данных";
     if (state.tab === "processes") $("proc-status").textContent = "ошибка: " + e;
   } finally {
     state.liveBusy = false;
-    setTimeout(tickLive, 1200);
+    setTimeout(tickLive, 1500);
   }
 }
 
@@ -376,6 +624,13 @@ window.addEventListener("keydown", (e) => {
   if (e.ctrlKey && (e.key === "=" || e.key === "+")) { e.preventDefault(); setScale(scale + 0.1); }
   if (e.ctrlKey && e.key === "-") { e.preventDefault(); setScale(scale - 0.1); }
   if (e.ctrlKey && e.key === "0") { e.preventDefault(); setScale(1); }
+  if (state.tab === "disk") {
+    if (e.ctrlKey && k === "t") { e.preventDefault(); openDiskTab(); return; }
+    if (e.ctrlKey && k === "w") { e.preventDefault(); closeDiskTab(state.diskTabIndex); return; }
+    if (e.ctrlKey && k === "l") { e.preventDefault(); $("disk-path").focus(); $("disk-path").select(); return; }
+    if (e.altKey && e.key === "ArrowLeft") { e.preventDefault(); diskBack(); return; }
+    if (e.altKey && e.key === "ArrowRight") { e.preventDefault(); diskForward(); return; }
+  }
 });
 document.addEventListener("contextmenu", (e) => {
   if (e.target.closest("input, textarea, select")) return; // нативный меню для полей ввода
@@ -440,34 +695,350 @@ function renderOverview() {
     ["Пул выгружаемый", fmt(m.paged_pool), ""],
     ["Процессы (раб. набор)", fmt(m.process_working_set_sum), m.process_count + " процессов"],
   ];
+  const gpu = (o.gpu || []).slice().sort((a, b) => (b.dedicated_total || 0) - (a.dedicated_total || 0))[0];
+  if (gpu) {
+    cards.push([
+      "Видеопамять (GPU)",
+      fmt(gpu.dedicated_used || 0) + " / " + fmt(gpu.dedicated_total || 0),
+      (gpu.name || "GPU") + ((gpu.shared_used || 0) > 0 ? " · общая " + fmt(gpu.shared_used) : ""),
+    ]);
+  }
   const host = $("memory-cards");
   if (host.children.length !== cards.length) host.innerHTML = cards.map(() => '<div class="card"><div class="k"></div><div class="v"></div><div class="h"></div></div>').join("");
   cards.forEach(([k, v, h], i) => { const c = host.children[i]; [k, v, h].forEach((t, j) => { if (c.children[j].textContent !== t) c.children[j].textContent = t; }); });
+  renderMemGraph(o.history || [], m);
+  renderLeaks(o.leaks || []);
 
   const groups = o.groups || [];
   const maxG = Math.max(1, ...groups.slice(0, 25).map(g => g.private_bytes || 0));
-  $("groups-table").innerHTML = `<thead><tr><th>Приложение</th><th>Категория</th><th class="num">Проц.</th><th class="num">Private</th><th class="num">Раб. набор</th><th class="num">Риск</th></tr></thead><tbody>` +
+  setHtml($("groups-table"), `<thead><tr><th>Приложение</th><th>Категория</th><th class="num">Проц.</th><th class="num">Private</th><th class="num">Раб. набор</th><th class="num">Риск</th></tr></thead><tbody>` +
     groups.slice(0, 25).map(g => `<tr class="clickable" data-act="group-filter" data-app="${esc(g.app)}">
       <td class="name">${esc(g.app)}</td>
       <td class="muted small">${esc(catLabel[g.category] || g.category)}</td>
       <td class="num">${g.count}</td>
       <td class="num db" style="--w:${Math.round((g.private_bytes || 0) / maxG * 100)}%">${fmt(g.private_bytes)}</td>
       <td class="num">${fmt(g.working_set)}</td>
-      <td class="num">${riskPill(g.max_risk)}</td></tr>`).join("") + "</tbody>";
+      <td class="num">${riskPill(g.max_risk)}</td></tr>`).join("") + "</tbody>");
 
   const risky = o.processes.filter(p => p.risk_score >= 30).sort((a, b) => b.risk_score - a.risk_score);
   const high = risky.filter(p => p.risk_score >= 60).length;
   $("risk-summary").textContent = risky.length ? `высокий: ${high}, средний: ${risky.length - high}` : "нет процессов с риском ≥ 30";
-  $("attention-list").innerHTML = risky.length ? risky.slice(0, 10).map(p => `<div class="attn-item">
+  setHtml($("attention-list"), risky.length ? risky.slice(0, 10).map(p => `<div class="attn-item">
       <div class="info"><div class="nm">${esc(p.name)} <span class="muted small">PID ${p.pid}</span></div><div class="sub">${esc(p.app)}${p.signature && p.signature.valid ? "" : " · без валидной подписи"}</div></div>
       ${riskPill(p.risk_score)}
       <button class="btn small" data-act="analyze" data-pid="${p.pid}">Разобрать</button>
-    </div>`).join("") : `<div class="empty">Процессов с повышенным риском не найдено.<br>Риск оценивается по подписи, издателю, имени, пути, службам и автозагрузке.</div>`;
+    </div>`).join("") : `<div class="empty">Процессов с повышенным риском не найдено.<br>Риск оценивается по подписи, издателю, имени, пути, службам и автозагрузке.</div>`);
 }
 function riskPill(score) {
   const cls = score >= 60 ? "bad" : score >= 30 ? "warn" : "low";
   return `<span class="pill risk ${cls}">${score}</span>`;
 }
+
+// ---------- memory graph, leaks ----------
+function renderMemGraph(hist, m) {
+  const svg = $("mem-graph"), info = $("mem-graph-info");
+  if (!hist || hist.length < 2) {
+    svg.innerHTML = "";
+    info.textContent = "собираю данные… точки появятся через 10 секунд";
+    return;
+  }
+  const n = hist.length, W = 600, H = 140, pad = 6;
+  const px = (i) => pad + (i / (n - 1)) * (W - pad * 2);
+  const py = (pct) => H - pad - Math.max(0, Math.min(100, pct)) / 100 * (H - pad * 2);
+  const ram = hist.map((p, i) => `${px(i).toFixed(1)},${py(p.total ? p.used / p.total * 100 : 0).toFixed(1)}`).join(" ");
+  const com = hist.map((p, i) => `${px(i).toFixed(1)},${py(p.commit_limit ? p.commit / p.commit_limit * 100 : 0).toFixed(1)}`).join(" ");
+  const last = hist[n - 1];
+  const ramPct = last.total ? Math.round(last.used / last.total * 100) : 0;
+  const comPct = last.commit_limit ? Math.round(last.commit / last.commit_limit * 100) : 0;
+  info.textContent = `RAM ${ramPct}% · commit ${comPct}% · точек: ${n}`;
+  const grid = [25, 50, 75].map(v => `<line class="mem-grid" x1="0" y1="${py(v).toFixed(1)}" x2="${W}" y2="${py(v).toFixed(1)}"></line>`).join("");
+  svg.innerHTML = grid + `<polyline class="mem-line" points="${ram}"></polyline><polyline class="mem-line commit" points="${com}"></polyline>`;
+}
+function renderLeaks(leaks) {
+  const host = $("leaks-list"), st = $("leaks-status");
+  if (!leaks || !leaks.length) {
+    setHtml(host, `<div class="muted small">Растущих процессов пока нет. Фоновая проверка идёт раз в минуту…</div>`);
+    st.textContent = "";
+    return;
+  }
+  st.textContent = `подозрений: ${leaks.length}`;
+  setHtml(host, leaks.map(l => `<div class="leak-item"><div><b>${esc(l.name)}</b> <span class="muted small">PID ${l.pid}</span><div class="muted small">${fmt(l.first_bytes)} → ${fmt(l.last_bytes)} за ${l.samples} замеров</div></div><span class="grow">+${fmt(l.growth_bytes)}</span></div>`).join(""));
+}
+
+// ---------- memory fit check ----------
+async function runFitCheck() {
+  const gb = Math.max(0.1, Number($("fit-gb").value) || 0);
+  const box = $("fit-result");
+  box.innerHTML = `<span class="muted small">проверяю…</span>`;
+  try {
+    const r = await invoke("check_fit", { needMb: Math.round(gb * 1024) });
+    let html = "";
+    if (r.enough) {
+      html += `<div class="fit-head fit-ok">Памяти хватит</div><div>Нужно ${fmt(r.need_bytes)}, доступно с запасом ${fmt(r.headroom_bytes)}: свободно RAM ${fmt(r.available_physical)}, свободно commit ${fmt(r.free_commit)}.</div>`;
+      html += `<div class="fit-note">Кэш Windows (${fmt(r.cached)}) система отдаст сама — чистить его не нужно.</div>`;
+    } else {
+      html += `<div class="fit-head fit-bad">Не хватает ${fmt(r.shortfall_bytes)}</div><div>Нужно ${fmt(r.need_bytes)}, доступно ${fmt(r.headroom_bytes)}: свободно RAM ${fmt(r.available_physical)}, свободно commit ${fmt(r.free_commit)} из ${fmt(r.commit_limit)}.</div>`;
+      if (r.suggestions && r.suggestions.length) {
+        html += `<div class="fit-note">Можно закрыть (освободит до ${fmt(r.closing_frees)}):</div><table class="fit-table"><thead><tr><th>Процесс</th><th>Приложение</th><th class="num">Память</th></tr></thead><tbody>` +
+          r.suggestions.map(x => `<tr><td class="name">${esc(x.name)} <span class="muted small">PID ${x.pid}</span></td><td class="muted small">${esc(x.app || "")}</td><td class="num">${fmt(x.private_bytes)}</td></tr>`).join("") + `</tbody></table>`;
+        if (r.closing_frees < r.shortfall_bytes) html += `<div class="fit-note fit-warn">Даже этих процессов не хватит. Увеличьте файл подкачки (сейчас свободно ${fmt(r.pagefile_free)} из ${fmt(r.pagefile_total)}) или возьмите модель меньше.</div>`;
+      } else {
+        html += `<div class="fit-note fit-warn">Крупных программ для закрытия не нашлось. Увеличьте файл подкачки или возьмите модель меньше.</div>`;
+      }
+    }
+    box.innerHTML = html;
+  } catch (e) { box.innerHTML = `<div class="status bad">Ошибка: ${esc(e)}</div>`; }
+}
+
+// ---------- memory snapshots ----------
+async function saveMemSnap() {
+  const st = $("mem-snap-status");
+  st.textContent = "сохранение…";
+  try {
+    const r = await invoke("save_memory_snapshot");
+    st.textContent = `снимок #${r.id} сохранён`;
+    toast(`Снимок памяти #${r.id} сохранён`, true);
+  } catch (e) { st.textContent = "ошибка: " + e; toast("Ошибка: " + e, false); }
+}
+async function diffMemSnap() {
+  const st = $("mem-snap-status"), box = $("mem-diff");
+  st.textContent = "сравнение…"; box.innerHTML = "";
+  try {
+    const r = await invoke("memory_snapshot_diff");
+    if (!r.snapshot) { st.textContent = ""; box.innerHTML = `<div class="muted small">${esc(r.message || "Снимок не найден")}</div>`; return; }
+    st.textContent = `снимок от ${ts(r.snapshot.ts)}`;
+    const dv = (a, b) => { const v = b - a; return (v > 0 ? "+" : v < 0 ? "−" : "") + fmt(Math.abs(v)); };
+    const cls = (a, b) => b > a ? "fit-warn" : b < a ? "fit-ok" : "muted";
+    let html = `<table class="fit-table"><tbody>` +
+      [["Занято RAM", "used_physical"], ["Кэш Windows", "cached"], ["Commit", "commit_total"], ["Доступно RAM", "available_physical"]].map(([label, k]) =>
+        `<tr><td>${label}</td><td class="num muted small">${fmt(r.snapshot[k])}</td><td class="num muted small">${fmt(r.current[k])}</td><td class="num ${cls(r.snapshot[k], r.current[k])}">${dv(r.snapshot[k], r.current[k])}</td></tr>`).join("") + `</tbody></table>`;
+    const procs = (r.processes || []).filter(x => x.delta > 0).slice(0, 12);
+    if (procs.length) html += `<div class="fit-note">Что выросло:</div><table class="fit-table"><thead><tr><th>Процесс</th><th class="num">Было</th><th class="num">Стало</th><th class="num">Рост</th></tr></thead><tbody>` +
+      procs.map(x => `<tr><td class="name">${esc(x.name)} <span class="muted small">PID ${x.pid}</span></td><td class="num">${fmt(x.before)}</td><td class="num">${fmt(x.after)}</td><td class="num fit-warn">+${fmt(x.delta)}</td></tr>`).join("") + `</tbody></table>`;
+    else html += `<div class="fit-note">Заметно выросших процессов нет.</div>`;
+    box.innerHTML = html;
+  } catch (e) { st.textContent = "ошибка: " + e; box.innerHTML = `<div class="status bad">Ошибка: ${esc(e)}</div>`; }
+}
+
+// ---------- startup tab ----------
+const ROLE_LABEL = { system:"система", browser:"браузер", messenger:"мессенджер", updater:"апдейтер", utility:"утилита", game:"игра", unknown:"неизвестно" };
+const RISK_LABEL = { safe:"безопасно", caution:"осторожно", protected:"защищено", suspicious:"подозрительно" };
+const PROFILE_NAME = { work:"Работа / учёба", games:"Игры", "min-ram":"Минимум RAM" };
+
+async function loadStartup() {
+  $("startup-status").textContent = "сбор данных…";
+  try {
+    const r = await invoke("list_startup");
+    state.startup = { entries: r.entries || [], audit: r.audit || [], auditShown: false, auditIds: [] };
+    $("startup-ai").hidden = true; $("startup-ai").innerHTML = "";
+    $("startup-audit").hidden = true; $("startup-audit").innerHTML = "";
+    renderStartup();
+  } catch (e) { $("startup-status").textContent = "ошибка: " + e; }
+}
+
+function filteredStartup() {
+  const st = state.startup; if (!st) return [];
+  const q = ($("startup-filter").value || "").trim().toLowerCase();
+  const src = $("startup-source").value;
+  const onlyQuiet = $("startup-quiet").checked;
+  const onlyRun = $("startup-running").checked;
+  const onlySafe = $("startup-safe").checked;
+  return st.entries.filter(e => {
+    if (src && e.source !== src) return false;
+    if (onlyQuiet && !(e.quiet_flags && e.quiet_flags.length)) return false;
+    if (onlyRun && !e.running) return false;
+    if (onlySafe && e.risk !== "safe") return false;
+    if (q) {
+      const hay = [e.name, e.display_name || "", e.command, e.exe_path || "", e.source_label, e.exe_name || ""].join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function startupBadges(e) {
+  const b = [];
+  if (e.state === "disabled") b.push(`<span class="badge">отключено</span>`);
+  if (e.start_type) b.push(`<span class="badge">${esc(e.start_type)}</span>`);
+  if (e.quiet_flags && e.quiet_flags.length) b.push(`<span class="badge quiet" title="${esc(e.quiet_reason || "")}">тихо: ${esc(e.quiet_flags.join(" "))}</span>`);
+  if (e.duplicate_group) b.push(`<span class="badge bad" title="${esc(e.duplicate_group)}">дубль</span>`);
+  const abs = e.exe_path && /^[A-Za-z]:/.test(e.exe_path);
+  if (e.source !== "uwp" && e.source !== "startup_folder" && abs && !e.path_exists) b.push(`<span class="badge bad">файл не найден</span>`);
+  if (e.path_exists && !e.signature_valid && e.source !== "service" && e.source !== "uwp" && e.source !== "startup_folder") b.push(`<span class="badge bad" title="подпись отсутствует или недействительна">без подписи</span>`);
+  if (e.risk === "protected") b.push(`<span class="badge protected">не трогать без причины</span>`);
+  if (e.risk === "safe") b.push(`<span class="badge safe">безопасно отключать</span>`);
+  if (e.running) b.push(`<span class="badge run">запущен</span>`);
+  return b.join(" ");
+}
+
+function renderStartup() {
+  const st = state.startup; if (!st) return;
+  const all = st.entries;
+  $("startup-counts").textContent = `всего ${all.length} · включено ${all.filter(e => e.state === "enabled").length} · тихих ${all.filter(e => e.quiet_flags && e.quiet_flags.length).length} · запущено ${all.filter(e => e.running).length} · безопасных ${all.filter(e => e.risk === "safe").length} · защищённых ${all.filter(e => e.risk === "protected").length}`;
+  const list = filteredStartup();
+  $("startup-status").textContent = `показано ${list.length} из ${all.length}`;
+  let html = "";
+  if (!list.length) html = `<div class="empty">Записей по фильтру не найдено.</div>`;
+  else {
+    html = `<table class="startup-table"><thead><tr><th>Название</th><th>Источник</th><th>Команда и аргументы</th><th>Оценка</th><th>Действия</th></tr></thead><tbody>` +
+      list.map(e => {
+        const title = e.display_name ? `${esc(e.display_name)} <span class="muted small">(${esc(e.name)})</span>` : esc(e.name);
+        const sub = `<div class="muted small">${esc(e.exe_name || e.name)} · ${esc(ROLE_LABEL[e.role] || e.role)}${e.publisher ? " · " + esc(e.publisher) : ""}${e.sha256 ? ` · SHA-256 ${esc(e.sha256.slice(0, 12))}…` : ""}</div>`;
+        const trigger = e.triggers && e.triggers.length ? `<div class="muted small">${esc(e.triggers.join(", "))}</div>` : "";
+        const cmd = e.command ? `<div class="startup-cmd">${esc(e.command)}</div>` : `<div class="muted small">—</div>`;
+        const quiet = e.quiet_reason ? `<div class="small startup-reason">${esc(e.quiet_reason)}</div>` : "";
+        const runInfo = e.running ? `<div class="small startup-reason">сейчас: ${fmt(e.group_private_bytes)} · ${Number(e.group_cpu || 0).toFixed(1)}% CPU${e.running_pids.length ? " · PID " + e.running_pids.slice(0, 4).join(", ") : ""}</div>` : "";
+        const riskCls = e.risk === "safe" ? "ok" : e.risk === "suspicious" ? "bad" : "warn";
+        const risk = `<span class="pill ${riskCls}">${esc(RISK_LABEL[e.risk] || e.risk)}</span><div class="startup-reason">${esc(e.risk_reason)}</div>`;
+        let act = `<button class="btn small ghost" data-act="startup-ai" data-id="${esc(e.id)}">ИИ</button>`;
+        if (e.state === "enabled" && e.can_disable) act += ` <button class="btn small danger-ghost" data-act="startup-disable" data-id="${esc(e.id)}">Отключить</button>`;
+        if (e.state === "enabled" && e.delay_supported) act += ` <button class="btn small" data-act="startup-delay" data-id="${esc(e.id)}" title="Запускать не сразу, а через указанное число секунд после входа">Отложить</button>`;
+        if (e.risk === "protected") act = `<span class="muted small" title="${esc(e.risk_reason)}">защищено</span> ` + act;
+        return `<tr><td class="name"><b>${title}</b><div>${startupBadges(e)}</div>${sub}</td><td class="small">${esc(e.source_label)}${trigger}</td><td>${cmd}${quiet}${runInfo}</td><td>${risk}</td><td class="startup-actions">${act}</td></tr>`;
+      }).join("") + `</tbody></table>`;
+  }
+  setHtml($("startup-list"), html);
+  if (st.auditShown) renderStartupAudit();
+}
+
+function startupEntryById(id) {
+  const st = state.startup;
+  return st ? (st.entries.find(e => e.id === id) || null) : null;
+}
+
+function renderStartupAudit() {
+  const st = state.startup; if (!st) return;
+  const box = $("startup-audit");
+  box.hidden = false;
+  const findings = st.audit || [];
+  const byId = new Map(st.entries.map(e => [e.id, e]));
+  const ids = [];
+  findings.forEach(f => (f.entry_ids || []).forEach(id => { if (byId.has(id) && !ids.includes(id)) ids.push(id); }));
+  const actionable = ids.map(id => byId.get(id)).filter(e => e.can_disable);
+  st.auditIds = actionable.map(e => e.id);
+  let html = `<div class="panel-head"><h2>Аудит автозапуска (правила RustRam)</h2><span class="muted">находок: ${findings.length}</span><button class="btn small" data-act="startup-audit-close">×</button></div>`;
+  if (!findings.length) html += `<div class="muted small">Проблем не найдено: дублей, битых путей и подозрительных записей нет.</div>`;
+  else html += `<div class="audit-list">` + findings.map(f => `<div class="audit-finding ${f.severity === "info" ? "info" : ""}"><b>${esc(f.title)}</b><div class="muted small">${esc(f.detail)}</div></div>`).join("") + `</div>`;
+  if (actionable.length) {
+    html += `<div class="audit-list">` + actionable.map(e => `<label class="checkbox"><input type="checkbox" class="audit-chk" data-id="${esc(e.id)}" ${e.risk === "safe" ? "checked" : ""}> ${esc(e.name)} <span class="muted small">— ${esc(e.source_label)}${e.risk === "protected" ? " · защищено" : ""}</span></label>`).join("") + `</div>
+      <div class="audit-actions"><button class="btn small" data-act="startup-audit-plan">Проверить план (dry-run)</button><button class="btn small danger-ghost" data-act="startup-audit-apply">Отключить выбранные</button><span class="status" id="audit-status"></span></div>
+      <div id="audit-result" class="audit-list"></div>`;
+  }
+  box.innerHTML = html;
+}
+
+function auditSelectedIds() {
+  return Array.from(document.querySelectorAll(".audit-chk")).filter(c => c.checked).map(c => c.dataset.id);
+}
+
+async function startupAuditPlan() {
+  const ids = auditSelectedIds();
+  if (!ids.length) return toast("Отметьте записи в списке аудита", false);
+  $("audit-status").textContent = "проверяю план…";
+  try {
+    const r = await invoke("apply_startup_batch", { ids, apply: false });
+    $("audit-status").textContent = `записей в плане: ${(r.results || []).length} (ничего не изменено)`;
+    setHtml($("audit-result"), (r.results || []).map(x => `<div class="small ${x.ok ? "" : "status bad"}">${x.ok ? "• " + esc(x.message) : "• Ошибка: " + esc(x.message)}</div>`).join(""));
+  } catch (e) { $("audit-status").textContent = "ошибка: " + e; }
+}
+
+async function startupAuditApply() {
+  const ids = auditSelectedIds();
+  if (!ids.length) return toast("Отметьте записи в списке аудита", false);
+  if (!await ask(`Отключить выбранные записи автозапуска (${ids.length})? Вернуть можно через «Журнал» или профиль.`)) return;
+  $("audit-status").textContent = "отключаю…";
+  try {
+    const r = await invoke("apply_startup_batch", { ids, apply: true });
+    $("audit-status").textContent = `отключено: ${r.disabled} из ${ids.length}`;
+    toast(`Отключено записей: ${r.disabled}`, r.disabled > 0);
+    await loadStartup();
+  } catch (e) { $("audit-status").textContent = "ошибка: " + e; toast("Ошибка: " + e, false); }
+}
+
+async function analyzeStartupAi(id) {
+  const box = $("startup-ai");
+  box.hidden = false;
+  box.innerHTML = `<div class="ai-title">ИИ-разбор автозапуска</div><div class="muted small">Собираю факты и запрашиваю модель…</div>`;
+  try {
+    const r = await invoke("startup_ai_explain", { id });
+    renderStartupAi(r);
+    box.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  } catch (e) {
+    box.innerHTML = `<div class="ai-title">ИИ-разбор автозапуска <button class="btn small" data-act="startup-ai-close">×</button></div><div class="status bad">Ошибка: ${esc(e)}</div>`;
+  }
+}
+
+function renderStartupAi(r) {
+  const e = r.entry, box = $("startup-ai");
+  box.hidden = false;
+  const riskCls = e.risk === "safe" ? "ok" : e.risk === "suspicious" ? "bad" : "warn";
+  let html = `<div class="ai-title">${esc(e.display_name || e.name)} <span class="muted small">${esc(e.source_label)}</span> <span class="pill ${riskCls}">${esc(RISK_LABEL[e.risk] || e.risk)}</span> <button class="btn small" data-act="startup-ai-close">×</button></div>`;
+  html += `<dl class="ai-grid">` +
+    `<dt>Тихий запуск</dt><dd>${e.quiet_reason ? esc(e.quiet_reason) : (e.quiet_flags && e.quiet_flags.length ? esc(e.quiet_flags.join(" ")) : "без тихих флагов")}</dd>` +
+    `<dt>Цена отключения</dt><dd>${esc(e.risk_reason)}</dd>` +
+    `<dt>Сейчас</dt><dd>${e.running ? `работает, занимает ${fmt(e.group_private_bytes)} (${Number(e.group_cpu || 0).toFixed(1)}% CPU)` : "не запущен"}</dd>` +
+    `<dt>Источник</dt><dd>${esc(e.source_label)}${e.triggers && e.triggers.length ? " · " + esc(e.triggers.join(", ")) : ""}${e.start_type ? " · " + esc(e.start_type) : ""}</dd>` +
+    (e.duplicate_group ? `<dt>Дубли</dt><dd>${esc(e.duplicate_group)}</dd>` : "") +
+    `<dt>Подпись</dt><dd>${e.path_exists ? (e.signature_valid ? "действительна" + (e.publisher ? " · " + esc(e.publisher) : "") : "недействительна или отсутствует") : (e.source === "uwp" ? "—" : "файл не найден")}</dd>` +
+    `</dl>`;
+  if (r.ai) {
+    const v = r.ai.verdict;
+    const rec = { Keep: "оставить", Disable: "можно отключить", Check: "проверить" }[v.recommendation] || v.recommendation;
+    const role = { work:"нужна для работы", updater:"апдейтер", telemetry:"телеметрия", duplicate:"дубль", suspicious:"подозрительно", other:"другое" }[v.role] || v.role;
+    html += `<h3>Вердикт ИИ <span class="muted small">провайдер: ${esc(r.ai.provider)}${r.ai.cached ? " · из кэша" : ""}</span></h3>` +
+      `<dl class="ai-grid"><dt>Роль</dt><dd>${esc(role)}</dd><dt>Что это</dt><dd>${esc(v.what_it_is)}</dd><dt>Если отключить</dt><dd>${esc(v.if_disabled)}</dd>` +
+      (v.savings_mb ? `<dt>Экономия</dt><dd>≈ ${v.savings_mb} МБ после перезагрузки</dd>` : "") +
+      `<dt>Совет</dt><dd><b>${esc(rec)}</b></dd>` +
+      ((v.reasons || []).length ? `<dt>Доводы</dt><dd><ul class="reasons">${v.reasons.map(x => `<li>${esc(x)}</li>`).join("")}</ul></dd>` : "") + `</dl>`;
+  } else if (r.ai_error) {
+    html += `<div class="status bad small">ИИ недоступен: ${esc(r.ai_error)}</div><div class="muted small">Показаны факты и правила RustRam — карточка полезна и без модели.</div>`;
+  } else {
+    html += `<div class="muted small">ИИ не настроен. Показаны факты и правила RustRam.</div>`;
+  }
+  html += `<details class="small"><summary class="muted" style="cursor:pointer">Что уходит провайдеру (факты)</summary><pre>${esc(JSON.stringify(r.facts, null, 2))}</pre></details>`;
+  box.innerHTML = html;
+}
+
+async function applyProfile(profile) {
+  const name = PROFILE_NAME[profile] || profile;
+  $("profile-status").textContent = "строю план…";
+  try {
+    const plan = await invoke("startup_profile_plan", { profile });
+    const list = plan.entries || [];
+    if (!list.length) { $("profile-status").textContent = ""; toast(`Профиль «${name}»: отключать нечего`, true); return; }
+    const lines = list.slice(0, 12).map(e => `• ${e.name} — ${e.source_label}`).join("\n");
+    const askText = `Применить профиль «${name}»? Будет отключено записей: ${list.length}.\n${lines}${list.length > 12 ? "\n…и ещё " + (list.length - 12) : ""}\n\nВернуть можно кнопкой «Вернуть» или через «Журнал».`;
+    if (!await ask(askText, "Отключить")) { $("profile-status").textContent = ""; return; }
+    $("profile-status").textContent = "отключаю…";
+    const res = await invoke("apply_startup_profile", { profile, apply: true });
+    const failed = (res.results || []).filter(x => !x.ok).length;
+    $("profile-status").textContent = `отключено: ${res.disabled}${failed ? ", ошибок: " + failed : ""}`;
+    toast(`Профиль «${name}»: отключено ${res.disabled}${failed ? ", ошибок: " + failed : ""}`, failed === 0);
+    await loadStartup();
+  } catch (e) { $("profile-status").textContent = "ошибка: " + e; toast("Ошибка профиля: " + e, false); }
+}
+
+async function restoreProfile(profile) {
+  const name = PROFILE_NAME[profile] || profile;
+  $("profile-status").textContent = "возвращаю…";
+  try {
+    const res = await invoke("restore_startup_profile", { profile });
+    $("profile-status").textContent = res.message || `возвращено: ${res.restored}`;
+    toast(res.restored ? `Профиль «${name}»: возвращено ${res.restored}` : (res.message || "Возвращать нечего"), res.restored > 0 || !!res.message);
+    await loadStartup();
+  } catch (e) { $("profile-status").textContent = "ошибка: " + e; toast("Ошибка: " + e, false); }
+}
+
+["startup-quiet", "startup-running", "startup-safe"].forEach(id => $(id).addEventListener("change", renderStartup));
+$("startup-filter").addEventListener("input", renderStartup);
+$("startup-source").addEventListener("change", renderStartup);
+$("startup-run-audit").addEventListener("click", () => { if (!state.startup) return; state.startup.auditShown = true; renderStartupAudit(); });
+$("startup-refresh").addEventListener("click", loadStartup);
+
+$("fit-check").addEventListener("click", runFitCheck);
+$("fit-gb").addEventListener("keydown", (e) => { if (e.key === "Enter") runFitCheck(); });
+$("mem-snap-save").addEventListener("click", saveMemSnap);
+$("mem-snap-diff").addEventListener("click", diffMemSnap);
 
 // ---------- processes ----------
 $("proc-filter").addEventListener("input", () => { renderProcesses(); });
@@ -478,7 +1049,8 @@ document.querySelectorAll("#proc-table th[data-sort]").forEach(th => th.addEvent
   if (state.sort.key === key) state.sort.dir *= -1; else { state.sort = { key, dir: key === "name" || key === "app" ? 1 : -1 }; }
   renderProcesses();
 }));
-$("proc-body").addEventListener("click", (e) => {
+$("proc-body").addEventListener("pointerdown", (e) => {
+  if (e.button !== 0) return;
   const row = e.target.closest("tr[data-pid]");
   if (row) selectProcess(Number(row.dataset.pid), false);
 });
@@ -531,7 +1103,7 @@ function renderProcesses() {
       <td class="num">${Number(p.cpu_percent || 0).toFixed(1)}%</td>
       <td class="num">${riskPill(p.risk_score)}</td>
     </tr>`).join("");
-  $("proc-body").innerHTML = rows || `<tr><td colspan="7"><div class="empty">Ничего не найдено по текущему фильтру.</div></td></tr>`;
+  setHtml($("proc-body"), rows || `<tr><td colspan="7"><div class="empty">Ничего не найдено по текущему фильтру.</div></td></tr>`);
   wrap.scrollTop = scrollTop;
   $("proc-status").textContent = `показано ${Math.min(list.length, 400)} из ${state.live.processes.length} · обновляется автоматически`;
   renderDetails();
@@ -550,16 +1122,16 @@ function selectProcess(pid, openAnalysis) {
 function renderDetails() {
   const panel = $("proc-details");
   if (state.selectedPid == null) {
-    panel.innerHTML = `<div class="empty">Выберите процесс в таблице.<br>Правый клик по строке открывает меню действий: сжать память, пауза, эко-режим, остановить.</div>`;
+    setHtml(panel, `<div class="empty">Выберите процесс в таблице.<br>Правый клик по строке открывает меню действий: сжать память, пауза, эко-режим, остановить.</div>`);
     return;
   }
   const p = state.live ? state.live.processes.find(x => x.pid === state.selectedPid) : null;
-  if (!p) { panel.innerHTML = `<div class="empty">Процесс PID ${state.selectedPid} завершён.</div>`; return; }
+  if (!p) { setHtml(panel, `<div class="empty">Процесс PID ${state.selectedPid} завершён.</div>`); return; }
   const sig = p.signature || {};
   const sigText = sig.valid ? `действительна${sig.publisher ? " · " + esc(sig.publisher) : ""}` : sig.signed ? "недействительна" : "отсутствует";
   const auto = p.autostart ? (p.autostart_names || []).join(", ") : "нет";
   const conns = p.connections || [];
-  panel.innerHTML = `
+  const html = `
     <div class="proc-title"><h2>${esc(p.name)}</h2><span class="pill">PID ${p.pid}</span> ${riskPill(p.risk_score)}</div>
     <div class="muted small">${esc(p.app)} · ${esc(catLabel[p.category] || p.category)}</div>
     <dl class="kv">
@@ -567,8 +1139,8 @@ function renderDetails() {
       <dt>Командная строка</dt><dd class="mono">${esc(p.cmdline || "—")}</dd>
       <dt>Пользователь</dt><dd>${esc(p.user || "—")}</dd>
       <dt>Родитель</dt><dd>${p.parent_name ? esc(p.parent_name) + ` (PID ${p.parent_pid})` : "—"}</dd>
-      <dt>Память</dt><dd>private ${fmt(p.private_bytes)} · рабочий набор ${fmt(p.working_set)} · commit ${fmt(p.commit)}</dd>
-      <dt>CPU</dt><dd>${Number(p.cpu_percent || 0).toFixed(1)}%</dd>
+      <dt>Память</dt><dd data-live="mem"></dd>
+      <dt>CPU</dt><dd data-live="cpu"></dd>
       <dt>Подпись</dt><dd>${sigText}</dd>
       ${p.sha256 ? `<dt>SHA-256</dt><dd class="mono" style="font-size:11px">${esc(p.sha256)}</dd>` : ""}
       <dt>Службы</dt><dd>${p.services && p.services.length ? esc(p.services.join(", ")) : "—"}</dd>
@@ -585,6 +1157,10 @@ function renderDetails() {
       ${p.exe ? `<button class="btn" data-act="open-folder" data-path="${esc(p.exe)}">Открыть папку</button>` : ""}
       <button class="btn danger" data-act="kill" data-pid="${p.pid}">Остановить</button>
     </div>`;
+  setHtml(panel, html);
+  const set = (k, t) => { const n = panel.querySelector(`[data-live="${k}"]`); if (n && n.textContent !== t) n.textContent = t; };
+  set("mem", `private ${fmt(p.private_bytes)} · рабочий набор ${fmt(p.working_set)} · commit ${fmt(p.commit)}`);
+  set("cpu", Number(p.cpu_percent || 0).toFixed(1) + "%");
 }
 
 async function analyzePid(pid) {
@@ -649,7 +1225,7 @@ function renderAnalysis(a) {
 async function performAction(act, pid, ds = {}) {
   const p = state.live ? state.live.processes.find(x => x.pid === pid) : null;
   const action = async (kind, label) => {
-    if (!confirm(`${label} ${p ? p.name + " (PID " + p.pid + ")" : "PID " + pid}?`)) return;
+    if (!await ask(`${label} ${p ? p.name + " (PID " + p.pid + ")" : "PID " + pid}?`)) return;
     try {
       const res = await invoke("process_action", { kind, pid, apply:true });
       toast((res.ok ? "Готово: " : "Ошибка: ") + res.message, res.ok);
@@ -664,7 +1240,7 @@ async function performAction(act, pid, ds = {}) {
   if (act === "autostart") {
     const name = ds.name || (p && p.autostart_names && p.autostart_names[0]) || "";
     if (!name) { toast("У процесса нет записи автозагрузки", false); return; }
-    if (!confirm(`Выключить автозагрузку «${name}»? Вернуть можно кнопкой «Откат» в журнале.`)) return;
+    if (!await ask(`Выключить автозагрузку «${name}»? Вернуть можно кнопкой «Откат» в журнале.`)) return;
     try {
       const res = await invoke("disable_autostart", { name, apply:true });
       toast((res.ok ? "Готово: " : "Ошибка: ") + res.message, res.ok);
@@ -687,6 +1263,12 @@ document.addEventListener("click", async (e) => {
     await performAction(ctxBtn.dataset.ctxAct, Number(ctxBtn.dataset.pid), ctxBtn.dataset);
     return;
   }
+  const profBtn = e.target.closest("[data-profile-apply], [data-profile-restore]");
+  if (profBtn) {
+    if (profBtn.dataset.profileApply) applyProfile(profBtn.dataset.profileApply);
+    else restoreProfile(profBtn.dataset.profileRestore);
+    return;
+  }
   const el = e.target.closest("[data-act]");
   if (!el) return;
   const act = el.dataset.act;
@@ -705,7 +1287,7 @@ document.addEventListener("click", async (e) => {
   if (act === "close-analysis") { state.analysisPid = null; $("proc-analysis").style.display = "none"; return; }
   if (act === "undo") {
     const id = Number(el.dataset.id);
-    if (!confirm("Отменить действие #" + id + "?")) return;
+    if (!await ask("Отменить действие #" + id + "?")) return;
     try {
       const res = await invoke("undo_action", { id });
       toast((res.ok ? "Готово: " : "Ошибка: ") + res.message, res.ok);
@@ -713,50 +1295,389 @@ document.addEventListener("click", async (e) => {
     } catch (err) { toast("Ошибка: " + err, false); }
     return;
   }
+  if (act === "startup-disable") {
+    const e = startupEntryById(el.dataset.id);
+    if (!e) return;
+    if (!await ask(`Отключить автозагрузку «${e.name}»?
+${e.risk_reason}
+
+Вернуть можно кнопкой «Откат» в журнале.`)) return;
+    try {
+      const res = await invoke("disable_startup_entry", { id: e.id, apply: true });
+      toast((res.ok ? "Готово: " : "Ошибка: ") + res.message, res.ok);
+      await loadStartup();
+    } catch (err) { toast("Ошибка: " + err, false); }
+    return;
+  }
+  if (act === "startup-delay") {
+    const e = startupEntryById(el.dataset.id);
+    if (!e) return;
+    const seconds = Math.max(5, Math.min(600, Number($("startup-delay").value) || 30));
+    if (!await ask(`Запускать «${e.name}» через ${seconds} с после входа в Windows (вместо сразу)?
+Вернуть можно кнопкой «Откат» в журнале.`)) return;
+    try {
+      const res = await invoke("delay_startup_entry", { id: e.id, seconds, apply: true });
+      toast((res.ok ? "Готово: " : "Ошибка: ") + res.message, res.ok);
+      await loadStartup();
+    } catch (err) { toast("Ошибка: " + err, false); }
+    return;
+  }
+  if (act === "startup-ai") { analyzeStartupAi(el.dataset.id); return; }
+  if (act === "startup-ai-close") { $("startup-ai").hidden = true; $("startup-ai").innerHTML = ""; return; }
+  if (act === "startup-audit-close") { state.startup.auditShown = false; $("startup-audit").hidden = true; return; }
+  if (act === "startup-audit-plan") { startupAuditPlan(); return; }
+  if (act === "startup-audit-apply") { startupAuditApply(); return; }
   await performAction(act, el.dataset.pid ? Number(el.dataset.pid) : null, el.dataset);
 });
 
 // ---------- disk ----------
 function diskPath() { return $("disk-path").value.trim(); }
-function setDisk(html) { $("disk-result").innerHTML = html; }
-$("disk-scan").addEventListener("click", async () => {
+function setDisk(html) {
+  const t = activeDiskTab();
+  t.html = html;
+  $("disk-result").innerHTML = html;
+}
+function diskBusy(msg) {
+  $("disk-status").textContent = msg;
+  activeDiskTab().status = msg;
+  setDisk(`<div class="muted">${esc(msg)}</div><div class="skeleton"><i></i><i></i><i></i></div>`);
+}
+function diskDone(msg) {
+  $("disk-status").textContent = msg;
+  activeDiskTab().status = msg;
+}
+function diskErr(e) {
+  const msg = "ошибка: " + errText(e);
+  $("disk-status").textContent = msg;
+  activeDiskTab().status = msg;
+  setDisk(`<div class="status bad">${esc(msg)}</div>`);
+}
+function pctOf(part, total) { return total > 0 ? Math.round((Number(part) || 0) / total * 100) : 0; }
+function bar(part, total) {
+  const p = Math.max(1, Math.min(100, pctOf(part, total)));
+  return `<span style="display:inline-block;width:100px;height:7px;border-radius:4px;background:var(--panel3);vertical-align:middle;overflow:hidden"><i style="display:block;height:100%;width:${p}%;background:var(--accent)"></i></span> <span class="muted small">${pctOf(part,total)}%</span>`;
+}
+function folderRow(e) {
+  const p = e.path || "";
+  const hasSize = e.size !== null && e.size !== undefined;
+  const sizeCell = hasSize ? fmt(e.size) : '<span class="muted">папка</span>';
+  const shareCell = hasSize ? bar(e.size, e.total || 0) : '<span class="muted">—</span>';
+  const filesCell = (e.files === null || e.files === undefined) ? '<span class="muted">—</span>' : e.files;
+  const when = e.mtime ? ts(e.mtime) : "";
+  const icon = e.is_dir ? "📁 " : "";
+  return `<tr><td class="name"><a data-disk-drill="${esc(p)}">${icon}${esc(e.name || p)}</a>${e.is_dir ? "" : ' <span class="muted small">файл</span>'}</td><td class="num">${sizeCell}</td><td class="num">${shareCell}</td><td class="num">${filesCell}</td><td class="num muted small">${esc(when)}</td><td><button class="btn small" data-disk-open="${esc(p)}">Открыть</button></td></tr>`;
+}
+
+function isDriveRoot(p) { return /^[A-Za-z]:[\\/]?$/.test((p || "").trim()); }
+function parentPath(p) {
+  const norm = (p || "").trim().replace(/[\\/]+$/, "");
+  const idx = Math.max(norm.lastIndexOf("\\"), norm.lastIndexOf("/"));
+  if (idx <= 0) return null;
+  if (norm.charAt(idx - 1) === ":") return norm.slice(0, idx + 1);
+  return norm.slice(0, idx);
+}
+function pathChain(path) {
+  const p = (path || "").trim();
+  if (!p) return [""];
+  const chain = [];
+  let cur = p;
+  while (cur) {
+    chain.unshift(cur);
+    const parent = parentPath(cur);
+    if (!parent || parent === cur) break;
+    cur = parent;
+  }
+  if (chain[0] !== "") chain.unshift("");
+  return chain;
+}
+function renderDiskBreadcrumbs(path) {
+  const host = $("disk-breadcrumbs"); if (!host) return;
+  if (!path) { host.innerHTML = '<span class="muted small">Диски</span>'; return; }
+  const clean = path.replace(/[\\/]+$/, "");
+  const parts = [];
+  const m = clean.match(/^([A-Za-z]:)/);
+  if (m) {
+    parts.push({ label: m[1] + "\\", path: m[1] + "\\" });
+    const rest = clean.slice(2).replace(/^[\\/]+/, "");
+    let cur = m[1] + "\\";
+    rest.split(/[\\/]+/).filter(Boolean).forEach(seg => {
+      cur += (cur.endsWith("\\") ? "" : "\\") + seg;
+      parts.push({ label: seg, path: cur });
+    });
+  } else {
+    let cur = "";
+    clean.split(/[\\/]+/).filter(Boolean).forEach(seg => {
+      cur += (cur ? "\\" : "") + seg;
+      parts.push({ label: seg, path: cur });
+    });
+  }
+  host.innerHTML = parts.map((x, i) => `${i ? '<span class="sep">›</span>' : ""}<button data-disk-crumb="${esc(x.path)}">${esc(x.label)}</button>`).join("");
+}
+
+let diskTabSeq = 0;
+function diskTabTitle(path) {
+  const norm = (path || "").trim().replace(/[\\/]+$/, "");
+  if (!norm) return "Диски";
+  const parts = norm.split(/[\\/]+/).filter(Boolean);
+  return parts[parts.length - 1] || norm;
+}
+function newDiskTab(path = "") {
+  const hist = pathChain(path);
+  return { id: ++diskTabSeq, path, title: diskTabTitle(path), history: hist, historyIndex: hist.length - 1, html: null, status: "" };
+}
+function activeDiskTab() {
+  if (!state.diskTabs.length) state.diskTabs.push(newDiskTab());
+  if (state.diskTabIndex < 0 || state.diskTabIndex >= state.diskTabs.length) state.diskTabIndex = state.diskTabs.length - 1;
+  return state.diskTabs[state.diskTabIndex];
+}
+function renderDiskTabs() {
+  const host = $("disk-tabs"); if (!host) return;
+  host.innerHTML = state.diskTabs.map((t, i) => `<button class="disk-tab ${i === state.diskTabIndex ? "active" : ""}" data-disk-tab="${i}" title="${esc(t.path || "Диски")}"><span>${esc(t.title || "Диски")}</span><span class="tab-close" data-disk-tab-close="${i}" title="Закрыть вкладку">×</span></button>`).join("") +
+    `<button class="disk-tab-add" data-disk-tab-add title="Новая вкладка (Ctrl+T)">+ вкладка</button>`;
+}
+function activateDiskTab(i) {
+  state.diskTabIndex = Math.max(0, Math.min(i, state.diskTabs.length - 1));
+  const t = activeDiskTab();
+  $("disk-path").value = t.path || "";
+  renderDiskBreadcrumbs(t.path || "");
+  renderDiskTabs();
+  setDisk(t.html || '<div class="muted">Пустая вкладка. Выберите диск или введите путь.</div>');
+  $("disk-status").textContent = t.status || "";
+}
+function openDiskTab(path = "") {
+  state.diskTabs.push(newDiskTab(path));
+  activateDiskTab(state.diskTabs.length - 1);
+  if (path) loadDiskChildren();
+  else { renderDiskBreadcrumbs(""); loadDrives(true); }
+}
+function closeDiskTab(i) {
+  if (state.diskTabs.length <= 1) { openDiskTab(); return; }
+  state.diskTabs.splice(i, 1);
+  activateDiskTab(Math.min(state.diskTabIndex, state.diskTabs.length - 1));
+}
+function diskSetPath(path, record = true) {
+  const t = activeDiskTab();
+  const p = (path || "").trim();
+  t.path = p;
+  t.title = diskTabTitle(p);
+  $("disk-path").value = p;
+  renderDiskBreadcrumbs(p);
+  renderDiskTabs();
+  if (!record) return;
+  const h = t.history;
+  if (h[t.historyIndex] === p) return;
+  h.splice(t.historyIndex + 1);
+  h.push(p);
+  if (h.length > 100) h.shift();
+  t.historyIndex = h.length - 1;
+}
+function diskNavigate(path) {
+  if (!path) return diskHome();
+  diskSetPath(path, true);
+  loadDiskChildren();
+}
+function diskHome() {
+  diskSetPath("", true);
+  loadDrives(true);
+}
+function diskGoHistory(delta) {
+  const t = activeDiskTab();
+  const next = t.historyIndex + delta;
+  if (next < 0 || next >= t.history.length) return;
+  t.historyIndex = next;
+  const p = t.history[next];
+  if (!p) { diskSetPath("", false); loadDrives(true); return; }
+  diskSetPath(p, false);
+  loadDiskChildren();
+}
+function diskBack() { diskGoHistory(-1); }
+function diskForward() { diskGoHistory(1); }
+
+let diskDrives = [];
+async function loadDrives(show = true) {
+  try {
+    const r = await invoke("list_drives");
+    diskDrives = r.drives || [];
+    const sel = $("disk-drives");
+    if (sel) sel.innerHTML = '<option value="">Диски…</option>' +
+      diskDrives.map(d => `<option value="${esc(d.path)}">${esc(d.name)} — ${fmt(d.total_bytes)} (свободно ${fmt(d.free_bytes)})</option>`).join("");
+    if (show) renderDiskDrives();
+    return diskDrives;
+  } catch (e) { diskErr(e); return []; }
+}
+function renderDiskDrives() {
+  if (!diskDrives.length) { setDisk('<div class="muted">Диски не найдены.</div>'); diskDone(""); return; }
+  setDisk(`<h2>Диски</h2><div class="muted small">Нажмите на диск, чтобы открыть его содержимое, или «Сканировать весь диск».</div><div class="disk-drives-grid" style="margin-top:10px">` +
+    diskDrives.map(d => `<div class="disk-drive-card" data-disk-drive="${esc(d.path)}">
+      <div class="drive-name">${esc(d.name)} <span class="muted small">${esc(d.kind)}</span></div>
+      <div class="drive-bar"><i style="width:${pctOf(d.used_bytes, d.total_bytes)}%"></i></div>
+      <div class="muted small">${fmt(d.used_bytes)} из ${fmt(d.total_bytes)} · свободно ${fmt(d.free_bytes)} · ${pctOf(d.free_bytes, d.total_bytes)}%</div>
+    </div>`).join("") + `</div>`);
+  diskDone("готово");
+}
+
+$("disk-open").addEventListener("click", async () => {
   const path = diskPath(); if (!path) return toast("Укажите путь", false);
-  $("disk-status").textContent = "сканирование…";
+  try { await invoke("open_in_explorer", { path }); } catch (e) { toast("Ошибка: " + e, false); }
+});
+$("disk-up").addEventListener("click", () => {
+  const parent = parentPath(diskPath());
+  if (parent) diskNavigate(parent);
+});
+$("disk-back").addEventListener("click", diskBack);
+$("disk-forward").addEventListener("click", diskForward);
+$("disk-home").addEventListener("click", diskHome);
+$("disk-tabs").addEventListener("click", (e) => {
+  const close = e.target.closest("[data-disk-tab-close]");
+  if (close) { e.stopPropagation(); closeDiskTab(Number(close.dataset.diskTabClose)); return; }
+  if (e.target.closest("[data-disk-tab-add]")) { openDiskTab(); return; }
+  const tab = e.target.closest("[data-disk-tab]");
+  if (tab) activateDiskTab(Number(tab.dataset.diskTab));
+});
+$("disk-drives").addEventListener("change", (e) => { if (e.target.value) diskNavigate(e.target.value); });
+$("disk-breadcrumbs").addEventListener("click", (e) => {
+  const crumb = e.target.closest("[data-disk-crumb]");
+  if (crumb) diskNavigate(crumb.dataset.diskCrumb);
+});
+$("disk-result").addEventListener("click", async (e) => {
+  const drive = e.target.closest("[data-disk-drive]");
+  if (drive) { diskNavigate(drive.dataset.diskDrive); return; }
+  const drill = e.target.closest("[data-disk-drill]");
+  if (drill) {
+    if (e.detail === 2) openDiskTab(drill.dataset.diskDrill); // как в Проводнике: двойной клик — новая вкладка
+    else diskNavigate(drill.dataset.diskDrill);
+    return;
+  }
+  const open = e.target.closest("[data-disk-open]");
+  if (open) {
+    try { await invoke("open_in_explorer", { path: open.dataset.diskOpen }); } catch (err) { toast("Ошибка: " + err, false); }
+  }
+});
+
+async function loadDiskChildren() {
+  const path = diskPath(); if (!path) return toast("Укажите путь", false);
+  diskSetPath(path, false);
+  diskBusy("чтение папки…");
+  try {
+    const r = await invoke("disk_children", { path });
+    const entries = r.entries || [];
+    const fileBytes = entries.reduce((sum, e) => sum + (typeof e.size === "number" ? e.size : 0), 0);
+    const dirs = entries.filter(e => e.is_dir).length;
+    const files = entries.length - dirs;
+    let html = `<h2>${esc(r.path)}</h2><div class="muted small">${dirs} папок · ${files} файлов · ${fmt(fileBytes)} в файлах этого уровня. Размер папок считается кнопкой «Сканировать».</div>`;
+    html += `<div class="table-wrap"><table><thead><tr><th>Имя</th><th class="num">Размер</th><th class="num">Доля</th><th class="num">Файлов</th><th class="num">Изменён</th><th></th></tr></thead><tbody>` +
+      entries.map(e => folderRow({...e, total: fileBytes})).join("") + `</tbody></table></div>`;
+    setDisk(html);
+    diskDone("готово");
+  } catch (e) { diskErr(e); }
+}
+$("disk-children").addEventListener("click", () => { diskSetPath(diskPath(), true); loadDiskChildren(); });
+
+async function scanDisk(path) {
+  if (!path) return toast("Укажите путь", false);
+  diskSetPath(path, false);
+  diskBusy("сканирование…");
   try {
     const s = await invoke("scan_disk", { path });
-    let html = `<h2>${esc(s.root)} — ${fmt(s.total_size)} в ${s.total_files} файлах</h2><h3>Верхний уровень</h3><table><tr><th>Путь</th><th class="num">Размер</th><th class="num">Файлов</th></tr>` +
-      s.top.slice(0, 25).map(t => `<tr><td class="name">${esc(t.path)}</td><td class="num">${fmt(t.size)}</td><td class="num">${t.files}</td></tr>`).join("") + `</table>`;
+    let html = `<h2>${esc(s.root)} — ${fmt(s.total_size)} в ${s.total_files} файлах</h2>` +
+      `<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn small" data-disk-drill="${esc(s.root)}">Открыть как дерево</button><button class="btn small" data-disk-open="${esc(s.root)}">Открыть в Проводнике</button></div>` +
+      `<h3>Верхний уровень</h3><div class="table-wrap"><table><thead><tr><th>Путь</th><th class="num">Размер</th><th class="num">Доля</th><th class="num">Файлов</th><th></th></tr></thead><tbody>` +
+      s.top.slice(0, 50).map(t => folderRow({...t, total:s.total_size})).join("") + `</tbody></table></div>`;
     if (s.categories.length) {
-      html += `<h3>Категории очистки</h3><table><tr><th>Уровень</th><th>Правило</th><th class="num">Размер</th><th class="num">Файлов</th><th>Описание</th></tr>` +
-        s.categories.map(c => `<tr><td><span class="pill">${esc(c.level)}</span></td><td>${esc(c.rule_id)}</td><td class="num">${fmt(c.size)}</td><td class="num">${c.files}</td><td class="name">${esc(c.description)}</td></tr>`).join("") + `</table>`;
+      html += `<h3>Категории очистки</h3><div class="table-wrap"><table><thead><tr><th>Уровень</th><th>Правило</th><th class="num">Размер</th><th class="num">Доля</th><th class="num">Файлов</th><th>Описание</th></tr></thead><tbody>` +
+        s.categories.map(c => `<tr><td><span class="pill">${esc(c.level)}</span></td><td>${esc(c.rule_id)}</td><td class="num">${fmt(c.size)}</td><td class="num">${bar(c.size, s.total_size)}</td><td class="num">${c.files}</td><td class="name">${esc(c.description)}</td></tr>`).join("") + `</tbody></table></div>`;
     }
-    html += `<h3>Крупнейшие файлы</h3>` + s.largest.slice(0, 10).map(f => `<div class="mono">${fmt(f.size).padStart(10)}  ${esc(f.path)}</div>`).join("");
+    html += `<h3>Крупнейшие файлы</h3><div class="table-wrap"><table><thead><tr><th class="num">Размер</th><th>Путь</th><th></th></tr></thead><tbody>` +
+      s.largest.slice(0, 30).map(f => `<tr><td class="num">${fmt(f.size)}</td><td class="name mono small">${esc(f.path)}</td><td><button class="btn small" data-disk-open="${esc(f.path)}">Открыть</button></td></tr>`).join("") + `</tbody></table></div>`;
     setDisk(html);
-    $("disk-status").textContent = "готово";
-  } catch (e) { $("disk-status").textContent = "ошибка: " + e; }
+    diskDone("готово");
+  } catch (e) { diskErr(e); }
+}
+$("disk-scan").addEventListener("click", () => { diskSetPath(diskPath(), true); scanDisk(diskPath()); });
+$("disk-scan-drive").addEventListener("click", () => {
+  let path = diskPath();
+  const selected = $("disk-drives")?.value || "";
+  if (!isDriveRoot(path)) {
+    const m = path.match(/^([A-Za-z]:)/);
+    if (m) path = m[1] + "\\";
+    else if (selected) path = selected;
+    else { toast("Выберите диск или введите путь вроде C:\\", false); return; }
+  }
+  diskSetPath(path, true);
+  toast("Сканирование всего диска может занять несколько минут. Можно пользоваться другими вкладками.", true);
+  scanDisk(path);
 });
+
+$("disk-large").addEventListener("click", async () => {
+  const path = diskPath(); if (!path) return toast("Укажите путь", false);
+  const minMb = Math.max(1, Number($("disk-large-mb").value) || 50);
+  diskBusy("поиск больших файлов…");
+  try {
+    const r = await invoke("disk_large_files", { path, minMb, top: 100 });
+    const files = r.files || [];
+    setDisk(`<h2>Большие файлы ≥ ${minMb} МБ</h2><div class="muted small">${files.length} файлов</div><div class="table-wrap"><table><thead><tr><th class="num">Размер</th><th>Путь</th><th></th></tr></thead><tbody>` +
+      files.map(f => `<tr><td class="num">${fmt(f.size)}</td><td class="name mono small">${esc(f.path)}</td><td><button class="btn small" data-disk-open="${esc(f.path)}">Открыть</button></td></tr>`).join("") + `</tbody></table></div>`);
+    diskDone("готово");
+  } catch (e) { diskErr(e); }
+});
+
+$("disk-dupes").addEventListener("click", async () => {
+  const path = diskPath(); if (!path) return toast("Укажите путь", false);
+  const minMb = Math.max(1, Number($("disk-dupes-mb").value) || 1);
+  diskBusy("поиск дубликатов ( размер → хеш → полный хеш )…");
+  try {
+    const r = await invoke("disk_duplicates", { path, minMb, limit: 60 });
+    state.diskDupes = r.groups || [];
+    let html = `<h2>Дубликаты ≥ ${minMb} МБ</h2><div class="muted small">${state.diskDupes.length} групп · можно освободить ~${fmt(r.total_waste || 0)} · удаление только в корзину</div>`;
+    if (!state.diskDupes.length) html += `<div class="muted" style="margin-top:8px">Дубликатов не найдено.</div>`;
+    else {
+      html += `<div class="row" style="margin:8px 0"><button class="btn small danger" id="dupes-delete">Удалить лишние копии в корзину</button></div>`;
+      html += state.diskDupes.map((g, idx) => `<details style="margin:6px 0"><summary><span class="pill">${fmt(g.size)} × ${g.count}</span> ~${fmt(g.waste)} <span class="muted mono small">${esc(g.hash.slice(0,16))}…</span></summary><div>` +
+        g.files.map((f, i) => `<div class="row" style="gap:6px"><span class="mono small" style="flex:1">${i === 0 ? "<b>оставить</b> " : ""}${esc(f)}</span><button class="btn small" data-disk-open="${esc(f)}">Открыть</button></div>`).join("") + `</div></details>`).join("");
+    }
+    setDisk(html);
+    const btn = $("dupes-delete");
+    if (btn) btn.onclick = deleteDiskDuplicates;
+    diskDone("готово");
+  } catch (e) { diskErr(e); }
+});
+
+async function deleteDiskDuplicates() {
+  const groups = state.diskDupes || [];
+  const paths = groups.flatMap(g => (g.files || []).slice(1));
+  if (!paths.length) return toast("Нет копий для удаления", false);
+  if (!await ask(`Отправить ${paths.length} лишних копий в корзину?`)) return;
+  diskBusy("удаление дубликатов…");
+  try {
+    const r = await invoke("delete_duplicate_files", { paths });
+    let html = `<h2>Дубликаты удалены</h2><div>В корзину: ${r.deleted.length} · освободится после очистки корзины: <b>${fmt(r.freed_bytes)}</b></div>`;
+    if (r.failed.length) html += `<h3>Не удалось</h3>` + r.failed.map(f => `<div class="status bad small">${esc(f.path)} — ${esc(f.error)}</div>`).join("");
+    setDisk(html);
+    diskDone("готово");
+  } catch (e) { diskErr(e); }
+}
 $("disk-snapshot").addEventListener("click", async () => {
   const path = diskPath(); if (!path) return toast("Укажите путь", false);
-  $("disk-status").textContent = "сохранение снимка…";
-  try { const r = await invoke("snapshot_disk", { path }); $("disk-status").textContent = `снимок #${r.id} сохранён: ${fmt(r.total_size)}`; }
-  catch (e) { $("disk-status").textContent = "ошибка: " + e; }
+  diskBusy("сохранение снимка…");
+  try { const r = await invoke("snapshot_disk", { path }); diskDone(`снимок #${r.id} сохранён: ${fmt(r.total_size)}`); }
+  catch (e) { diskErr(e); }
 });
 $("disk-diff").addEventListener("click", async () => {
   const path = diskPath(); if (!path) return toast("Укажите путь", false);
-  $("disk-status").textContent = "сравнение…";
+  diskBusy("сравнение…");
   try {
     const r = await invoke("disk_diff", { path });
-    if (!r.diff) { setDisk(`<span class="muted">${esc(r.message || "нет данных")}</span>`); $("disk-status").textContent = ""; return; }
+    if (!r.diff) { setDisk(`<span class="muted">${esc(r.message || "нет данных")}</span>`); diskDone(""); return; }
     const d = r.diff;
     let html = `<h2>${esc(d.root)}</h2><div>${esc(ts(d.old_taken_at))} → ${esc(ts(d.new_taken_at))}: ${fmt(d.old_total)} → ${fmt(d.new_total)}</div><table><tr><th>Путь</th><th class="num">Было</th><th class="num">Стало</th><th class="num">Изменение</th></tr>` +
       d.rows.map(x => `<tr><td class="name">${esc(x.path)}</td><td class="num">${fmt(x.old_size)}</td><td class="num">${fmt(x.new_size)}</td><td class="num" style="color:${x.delta > 0 ? "var(--warn)" : "var(--ok)"}">${x.delta > 0 ? "+" : ""}${fmt(Math.abs(x.delta))}</td></tr>`).join("") + `</table>`;
     setDisk(html);
-    $("disk-status").textContent = "готово";
-  } catch (e) { $("disk-status").textContent = "ошибка: " + e; }
+    diskDone("готово");
+  } catch (e) { diskErr(e); }
 });
 $("clean-plan-btn").addEventListener("click", async () => {
   const level = $("clean-level").value, root = diskPath() || null;
-  $("disk-status").textContent = "построение плана…";
+  diskBusy("построение плана…");
   try {
     const r = await invoke("clean_plan", { level, root });
     state.cleanPlan = { level, root, items: r.items };
@@ -765,7 +1686,7 @@ $("clean-plan-btn").addEventListener("click", async () => {
     let html = `<h2>${esc(name)}: ${r.items.length} объектов, ${fmt(r.total_size)}</h2>`;
     if (!r.items.length) {
       setDisk(html + `<div class="muted">Ничего не найдено — чистить нечего.</div>`);
-      $("disk-status").textContent = "план готов (ничего не удалено)";
+      diskDone("план готов (ничего не удалено)");
       return;
     }
     if (canApply) {
@@ -788,9 +1709,18 @@ $("clean-plan-btn").addEventListener("click", async () => {
       $("clean-selected-btn").onclick = () => applyCleanSelected();
       updateCleanSelected();
     }
-    $("disk-status").textContent = "план готов (ничего не удалено)";
-  } catch (e) { $("disk-status").textContent = "ошибка: " + e; }
+    diskDone("план готов (ничего не удалено)");
+  } catch (e) { diskErr(e); }
 });
+function cleanOutcomeHtml(o) {
+  let html = `<h2>Очистка кэша завершена</h2><div>В корзину отправлено: ${o.removed.length}, освободится после очистки корзины: <b>${fmt(o.freed_bytes)}</b></div>`;
+  if (o.failed && o.failed.length) {
+    html += `<h3>Не удалось (${o.failed.length})</h3>` + o.failed.map(([path, reason]) =>
+      `<div class="status bad small"><b>${esc(path)}</b> — ${esc(reason)}</div>`).join("") +
+      `<div class="muted small">Частые причины: файл открыт другой программой, нет прав, диск без корзины. Повторите после закрытия программы.</div>`;
+  }
+  return html;
+}
 function updateCleanSelected() {
   const chks = Array.from(document.querySelectorAll(".clean-chk"));
   const sel = chks.filter(c => c.checked);
@@ -809,25 +1739,23 @@ async function applyCleanSelected() {
   // Send exactly the previewed items: no recomputation, no TOCTOU window.
   const items = plan.items.filter(i => chosen.has(i.path));
   const size = items.reduce((s, i) => s + (i.size || 0), 0);
-  if (!confirm(`Отправить в корзину выбранные объекты: ${items.length} шт., ${fmt(size)}?`)) return;
-  $("disk-status").textContent = "очистка…";
+  if (!await ask(`Отправить в корзину выбранные объекты: ${items.length} шт., ${fmt(size)}?`)) return;
+  diskDone("очистка…");
   try {
     const r = await invoke("apply_clean_plan", { items });
     const o = r.outcome;
-    let html = `<h2>Очистка кэша завершена</h2><div>В корзину отправлено: ${o.removed.length}, освободится после очистки корзины: <b>${fmt(o.freed_bytes)}</b></div>`;
-    if (o.failed.length) html += `<div class="muted">Не удалось: ${o.failed.length}</div>`;
-    setDisk(html);
+    setDisk(cleanOutcomeHtml(o));
     state.cleanPlan = null;
-    $("disk-status").textContent = "готово";
-  } catch (e) { $("disk-status").textContent = "ошибка: " + e; }
+    diskDone("готово");
+  } catch (e) { diskErr(e); }
 }
 $("clean-apply-btn").addEventListener("click", async () => {
   const level = $("clean-level").value;
   if (level === "tool") return toast("Уровень «Штатные инструменты Windows» запускается из CLI: rustram actions run-tool <id> --apply", false);
   const label = level === "safe" ? "Кэш и временные файлы" : "Кэши сборки и зависимостей";
-  if (!confirm(`Отправить в корзину всё по разделу «${label}»? Сначала посмотрите план.`)) return;
+  if (!await ask(`Отправить в корзину всё по разделу «${label}»? Сначала посмотрите план.`)) return;
   const root = diskPath() || null;
-  $("disk-status").textContent = "очистка…";
+  diskDone("очистка…");
   try {
     // Use the previewed plan when available; otherwise build one now so the
     // backend never decides what to delete on its own.
@@ -838,15 +1766,13 @@ $("clean-apply-btn").addEventListener("click", async () => {
       items = preview.items;
       state.cleanPlan = { level, root, items };
     }
-    if (!items.length) { $("disk-status").textContent = "ничего не найдено"; return; }
+    if (!items.length) { diskDone("ничего не найдено"); return; }
     const r = await invoke("apply_clean_plan", { items });
     const o = r.outcome;
-    let html = `<h2>Очистка кэша завершена</h2><div>В корзину отправлено: ${o.removed.length}, освободится после очистки корзины: <b>${fmt(o.freed_bytes)}</b></div>`;
-    if (o.failed.length) html += `<div class="muted">Не удалось: ${o.failed.length}</div>`;
-    setDisk(html);
+    setDisk(cleanOutcomeHtml(o));
     state.cleanPlan = null;
-    $("disk-status").textContent = "готово";
-  } catch (e) { $("disk-status").textContent = "ошибка: " + e; }
+    diskDone("готово");
+  } catch (e) { diskErr(e); }
 });
 
 // ---------- journal ----------
@@ -856,10 +1782,10 @@ async function loadJournal(silent) {
   if (!silent) $("journal-status").textContent = "загрузка…";
   try {
     const rows = await invoke("list_actions", { limit: 100 });
-    if (!rows.length) { $("journal-list").innerHTML = `<div class="empty">Журнал пуст. Действия появятся здесь, их можно будет откатить.</div>`; $("journal-status").textContent = ""; return; }
-    $("journal-list").innerHTML = `<table><thead><tr><th>ID</th><th>Время</th><th>Действие</th><th>Цель</th><th>Результат</th><th></th></tr></thead><tbody>` +
+    if (!rows.length) { setHtml($("journal-list"), `<div class="empty">Журнал пуст. Действия появятся здесь, их можно будет откатить.</div>`); $("journal-status").textContent = ""; return; }
+    setHtml($("journal-list"), `<table><thead><tr><th>ID</th><th>Время</th><th>Действие</th><th>Цель</th><th>Результат</th><th></th></tr></thead><tbody>` +
       rows.map(r => `<tr><td>${r.id}</td><td>${esc(ts(r.ts))}</td><td>${esc(r.action)}</td><td class="name">${esc(r.target)}</td><td class="wrap">${r.undone ? '<span class="pill">отменено</span> ' : ""}${r.ok ? "" : '<span class="pill bad">ошибка</span> '}${esc(r.detail)}</td>
-      <td>${r.ok && !r.undone && ["stop_service","disable_service","enable_service","disable_autostart","suspend_process"].includes(r.action) ? `<button class="btn small" data-act="undo" data-id="${r.id}">Откат</button>` : ""}</td></tr>`).join("") + `</tbody></table>`;
+      <td>${r.ok && !r.undone && ["stop_service","disable_service","enable_service","disable_autostart","suspend_process"].includes(r.action) ? `<button class="btn small" data-act="undo" data-id="${r.id}">Откат</button>` : ""}</td></tr>`).join("") + `</tbody></table>`);
     $("journal-status").textContent = `записей: ${rows.length} · обновляется автоматически`;
   } catch (e) { $("journal-status").textContent = "ошибка: " + e; }
   finally { state.journalBusy = false; }
@@ -868,7 +1794,7 @@ async function loadJournal(silent) {
 // ---------- updates ----------
 function renderUpdate(s) {
   const status = $("update-status"), details = $("update-details"), install = $("update-install");
-  $("update-current").textContent = `Текущая версия: ${esc(s.current_version || "?")}`;
+  $("update-current").textContent = `Текущая версия: ${s.current_version || "?"}`;
   if (status) { status.textContent = s.message || ""; status.className = "status" + (s.update_available ? " ok" : ""); }
   if (install) install.disabled = !s.update_available;
   const r = s.release;
@@ -921,6 +1847,17 @@ async function installUpdate() {
 
 // ---------- settings ----------
 const prettyName = (n) => ({ local:"Ollama (локально)", lmstudio:"LM Studio (локально)", groq:"Groq", openrouter:"OpenRouter", gemini:"Google Gemini", nvidia:"NVIDIA NIM", openai:"OpenAI", claude:"Anthropic Claude" }[n] || n);
+const PROVIDER_PRESETS = {
+  openai:      { label:"OpenAI", kind:"openai", base_url:"https://api.openai.com/v1", model:"gpt-4o-mini", api_key_env:"OPENAI_API_KEY" },
+  claude:      { label:"Anthropic Claude", kind:"anthropic", base_url:"https://api.anthropic.com/v1/messages", model:"claude-sonnet-4-5", api_key_env:"ANTHROPIC_API_KEY" },
+  gemini:      { label:"Google Gemini", kind:"openai", base_url:"https://generativelanguage.googleapis.com/v1beta/openai", model:"gemini-2.0-flash", api_key_env:"GEMINI_API_KEY" },
+  groq:        { label:"Groq", kind:"openai", base_url:"https://api.groq.com/openai/v1", model:"llama-3.3-70b-versatile", api_key_env:"GROQ_API_KEY" },
+  openrouter:  { label:"OpenRouter", kind:"openai", base_url:"https://openrouter.ai/api/v1", model:"openai/gpt-4o-mini", api_key_env:"OPENROUTER_API_KEY" },
+  nvidia:      { label:"NVIDIA NIM", kind:"openai", base_url:"https://integrate.api.nvidia.com/v1", model:"meta/llama-3.1-70b-instruct", api_key_env:"NVIDIA_API_KEY" },
+  local:       { label:"Ollama (локально)", kind:"openai", base_url:"http://localhost:11434/v1", model:"llama3.1:8b", api_key_env:"" },
+  lmstudio:    { label:"LM Studio (локально)", kind:"openai", base_url:"http://localhost:1234/v1", model:"local-model", api_key_env:"" },
+  custom:      { label:"Другой (свой URL)", kind:"openai", base_url:"", model:"", api_key_env:"" },
+};
 
 async function loadSettings() {
   try {
@@ -932,30 +1869,168 @@ async function loadSettings() {
   }
 }
 
+function presetOptions(selected) {
+  return Object.entries(PROVIDER_PRESETS).map(([id, p]) => `<option value="${esc(id)}" ${id === selected ? "selected" : ""}>${esc(p.label)}</option>`).join("");
+}
+function inferPreset(provider) {
+  if (PROVIDER_PRESETS[provider.name]) return provider.name;
+  const url = (provider.base_url || "").toLowerCase();
+  for (const [id, p] of Object.entries(PROVIDER_PRESETS)) {
+    if (p.base_url && url === p.base_url.toLowerCase()) return id;
+  }
+  return "custom";
+}
+function isLocalUrl(url) {
+  const u = (url || "").toLowerCase();
+  return u.includes("localhost") || u.includes("127.0.0.1") || u.includes("[::1]");
+}
+function getProviderCards() {
+  return [...document.querySelectorAll(".provider-card")].map(card => {
+    const get = (f) => { const el = card.querySelector(`[data-f="${f}"]`); return el ? el.value : ""; };
+    const id = card.dataset.id || "";
+    const name = (id.startsWith("new-") || id === "") ? get("name") : id;
+    const modelSel = card.querySelector('[data-f="model-select"]');
+    const customModel = (card.querySelector('[data-f="model-custom"]')?.value || "").trim();
+    let model = "";
+    if (modelSel) model = modelSel.value === "__custom__" ? customModel : modelSel.value;
+    else model = get("model");
+    return {
+      id, name,
+      kind: get("kind") || "openai",
+      base_url: get("base_url") || "",
+      model,
+      api_key_env: get("api_key_env") || "",
+      api_key: get("api_key") || "",
+      clear_key: card.dataset.clear === "1",
+      key_present: card.dataset.keyPresent === "1",
+    };
+  });
+}
+
+function modelSelectHtml(id, currentModel, models) {
+  const list = Array.isArray(models) ? [...models] : [];
+  const cur = (currentModel || "").trim();
+  if (cur && !list.includes(cur)) list.unshift(cur);
+  const opts = list.map(m => `<option value="${esc(m)}" ${m === cur ? "selected" : ""}>${esc(m)}</option>`).join("");
+  const hasCustom = !cur || list.includes(cur);
+  return `<select data-f="model-select" style="flex:1 1 180px; min-width:0">
+      <option value="" ${!cur ? "selected" : ""}>— выберите модель —</option>
+      ${opts}
+      <option value="__custom__">Другая модель…</option>
+    </select>
+    <input data-f="model-custom" value="${cur && !list.includes(cur) ? esc(cur) : ""}" placeholder="введите имя модели" style="display:none; flex:1 1 180px; min-width:0">`;
+}
+
+function setModelSelect(card, models, preferred) {
+  const sel = card.querySelector('[data-f="model-select"]');
+  const custom = card.querySelector('[data-f="model-custom"]');
+  if (!sel) return;
+  const current = preferred || (sel.value === "__custom__" ? (custom?.value || "").trim() : sel.value) || "";
+  const list = Array.isArray(models) ? [...models] : [];
+  if (current && !list.includes(current)) list.unshift(current);
+  sel.innerHTML = `<option value="" ${!current ? "selected" : ""}>— выберите модель —</option>` +
+    list.map(m => `<option value="${esc(m)}" ${m === current ? "selected" : ""}>${esc(m)}</option>`).join("") +
+    `<option value="__custom__">Другая модель…</option>`;
+  if (custom) { custom.style.display = "none"; custom.value = ""; }
+}
+
+async function loadModelsForCard(card, opts = {}) {
+  const status = card.querySelector('[data-model-status]');
+  const payload = readProviderCard(card);
+  const local = isLocalUrl(payload.base_url);
+  const hasKey = !!(payload.api_key && payload.api_key.trim()) || card.dataset.keyPresent === "1";
+  if (!local && !hasKey) {
+    if (status) status.textContent = "введите API-ключ — модели загрузятся автоматически";
+    return;
+  }
+  if (card.dataset.loadingModels === "1") return;
+  card.dataset.loadingModels = "1";
+  if (status) status.textContent = "загрузка моделей…";
+  const sel = card.querySelector('[data-f="model-select"]');
+  if (sel && sel.options.length <= 2 && !sel.value) {
+    sel.innerHTML = `<option value="" selected>Загрузка моделей…</option><option value="__custom__">Другая модель…</option>`;
+  }
+  try {
+    const r = await invoke("list_models", { payload });
+    const models = Array.isArray(r.models) ? r.models : [];
+    const currentSel = card.querySelector('[data-f="model-select"]');
+    const current = opts.preferred || (currentSel ? (currentSel.value === "__custom__" ? (card.querySelector('[data-f="model-custom"]')?.value || "") : currentSel.value) : payload.model);
+    setModelSelect(card, models, current);
+    if (status) status.textContent = models.length ? `моделей: ${models.length}` : "список пуст — можно ввести модель вручную";
+    card.dataset.modelsLoaded = "1";
+  } catch (e) {
+    if (status) status.textContent = opts.quiet ? "не удалось загрузить модели (нажмите ↻)" : ("не удалось загрузить модели: " + e);
+  } finally {
+    card.dataset.loadingModels = "0";
+  }
+}
+
+function maybeAutoLoadModels(card, opts = {}) {
+  const payload = readProviderCard(card);
+  const local = isLocalUrl(payload.base_url);
+  const hasKey = !!(payload.api_key && payload.api_key.trim()) || card.dataset.keyPresent === "1";
+  if ((local || hasKey) && card.dataset.modelsLoaded !== "1" && card.dataset.loadingModels !== "1") {
+    loadModelsForCard(card, opts);
+  }
+}
+
+function refreshCardMeta(card) {
+  const url = (card.querySelector('[data-f="base_url"]') || {}).value || "";
+  const local = isLocalUrl(url), has = card.dataset.keyPresent === "1";
+  const lb = card.querySelector("[data-local-badge]"); if (lb) lb.hidden = !local;
+  const kp = card.querySelector("[data-key-pill]");
+  if (kp) { kp.textContent = local ? "ключ не нужен" : has ? "ключ сохранён" : "нужен ключ"; kp.className = "pill " + (local || has ? "ok" : "warn"); }
+  const key = card.querySelector('[data-f="api_key"]');
+  if (key) key.placeholder = local ? "не требуется" : has ? "сохранён — введите новый для замены" : "вставьте ключ";
+  const cb = card.querySelector("[data-clear-btn]"); if (cb) cb.hidden = local || !has;
+  const ms = card.querySelector("[data-model-status]");
+  if (ms && card.dataset.modelsLoaded !== "1" && card.dataset.loadingModels !== "1") ms.textContent = local || has ? "модели загрузятся автоматически" : "введите API-ключ, и модели загрузятся";
+}
+function markDefault(name) {
+  document.querySelectorAll(".provider-card").forEach(card => {
+    const on = readProviderCard(card).name === name;
+    card.classList.toggle("is-default", on);
+    const b = card.querySelector("[data-default-badge]"); if (b) b.hidden = !on;
+    const btn = card.querySelector('[data-card-act="make-default"]');
+    if (btn) { btn.disabled = on; btn.textContent = on ? "Основной" : "Сделать основным"; }
+  });
+}
+function renderProviderCard(p) {
+  const id = p.id || p.name;
+  const name = p.name || "";
+  const preset = p.preset || inferPreset(p);
+  const label = p.label || prettyName(name) || name || "Новый провайдер";
+  const models = Array.isArray(p._models) ? p._models : [];
+  return `<div class="provider-card ${p.is_default ? "is-default" : ""}" data-id="${esc(id)}" data-key-present="${p.key_present ? "1" : "0"}">
+    <div class="pc-head">
+      <div class="pc-title"><b data-title>${esc(label)}</b><span class="pill accent" data-default-badge ${p.is_default ? "" : "hidden"}>основной</span><span class="pill ok" data-local-badge hidden>локальный</span><span class="pill" data-key-pill></span></div>
+      <div class="pc-actions">
+        <button class="btn small" data-card-act="make-default" ${p.is_default ? "disabled" : ""}>${p.is_default ? "Основной" : "Сделать основным"}</button>
+        <button class="btn small" data-card-act="test">Проверить</button>
+        <button class="btn small danger-ghost" data-card-act="remove">Удалить</button>
+      </div>
+    </div>
+    <div class="pc-body">
+      <div class="fld"><span class="lbl">Провайдер</span><select data-f="preset">${presetOptions(preset)}</select></div>
+      <div class="fld"><span class="lbl">Модель</span>
+        <div class="inline">${modelSelectHtml(id, p.model || "", models)}<button class="btn small" data-card-act="models" title="Обновить список моделей">↻</button></div>
+        <span class="hint" data-model-status></span></div>
+      <div class="fld wide"><span class="lbl">API-ключ</span>
+        <div class="inline"><input type="password" autocomplete="off" data-f="api_key"><button class="btn small danger-ghost" data-card-act="clear-key" data-clear-btn hidden>Удалить ключ</button></div></div>
+      <div class="fld wide" data-url-wrap ${preset === "custom" ? "" : "hidden"}><span class="lbl">URL API</span><input data-f="base_url" value="${esc(p.base_url || "")}" placeholder="https://api.example.com/v1"></div>
+      ${preset === "custom" ? "" : `<input type="hidden" data-f="base_url" value="${esc(p.base_url || "")}">`}
+      <input type="hidden" data-f="name" value="${esc(name)}">
+      <input type="hidden" data-f="kind" value="${esc(p.kind || "openai")}">
+      <input type="hidden" data-f="api_key_env" value="${esc(p.api_key_env || "")}">
+    </div>
+    <div class="pc-foot"><span class="status" data-test-status="${esc(id)}"></span></div>
+  </div>`;
+}
+
 function renderSettings(c) {
-  const providers = [...c.providers].sort((a, b) => (b.is_default - a.is_default) || (Number(b.local) - Number(a.local)) || a.name.localeCompare(b.name));
+  const providers = [...(c.providers || [])].sort((a, b) => (b.is_default - a.is_default) || (Number(b.local) - Number(a.local)) || a.name.localeCompare(b.name));
   const options = providers.map(p => `<option value="${esc(p.name)}" ${p.is_default ? "selected" : ""}>${esc(prettyName(p.name))}${p.local ? " — локальный" : ""}</option>`).join("");
-  const cards = providers.map(p => {
-    const needKey = !p.local;
-    return `<div class="provider-card" data-provider="${esc(p.name)}">
-      <div class="provider-head">
-        <div class="ph-left"><b>${esc(prettyName(p.name))}</b><span class="muted mono">${esc(p.name)}</span>${p.is_default ? '<span class="pill accent">по умолчанию</span>' : ""}${p.local ? '<span class="pill ok">локальный</span>' : ""}</div>
-        <span class="pill ${p.key_present ? "ok" : ""}">${p.local ? "без ключа" : p.key_present ? "ключ сохранён" : "ключа нет"}</span>
-      </div>
-      <div class="form-grid">
-        <label>Тип API<select data-f="kind"><option value="openai" ${p.kind === "openai" ? "selected" : ""}>OpenAI-совместимый</option><option value="anthropic" ${p.kind === "anthropic" ? "selected" : ""}>Anthropic</option></select></label>
-        <label>Модель<div class="inline"><input data-f="model" list="models-${esc(p.name)}" value="${esc(p.model)}" placeholder="имя модели"><datalist id="models-${esc(p.name)}"></datalist><button class="btn small" data-card-act="models" data-provider="${esc(p.name)}">Список</button></div></label>
-        <label class="wide">Базовый URL<input data-f="base_url" value="${esc(p.base_url)}" placeholder="https://…"></label>
-        <label>Переменная окружения для ключа<input data-f="api_key_env" value="${esc(p.api_key_env || "")}" placeholder="необязательно"></label>
-        <label>API-ключ ${p.local ? '<span>(локальному не нужен)</span>' : ""}<div class="inline"><input type="password" autocomplete="off" data-f="api_key" placeholder="${p.key_present ? "ключ сохранён — введите новый для замены" : "вставьте ключ"}"><button class="btn small" data-card-act="save-key" data-provider="${esc(p.name)}">Сохранить</button>${needKey && p.key_present ? `<button class="btn small danger-ghost" data-card-act="clear-key" data-provider="${esc(p.name)}">Удалить</button>` : ""}</div></label>
-      </div>
-      <div class="provider-foot">
-        <button class="btn small" data-card-act="test" data-provider="${esc(p.name)}">Проверить подключение</button>
-        <button class="btn small" data-card-act="make-default" data-provider="${esc(p.name)}" ${p.is_default ? "disabled" : ""}>Сделать основным</button>
-        <span class="status" data-test-status="${esc(p.name)}"></span>
-      </div>
-    </div>`;
-  }).join("");
+  const cards = providers.map(p => renderProviderCard({ ...p, id: p.name, preset: inferPreset(p) })).join("");
 
   const intel = c.intel || {};
   const ik = c.intel_keys || {};
@@ -982,11 +2057,12 @@ function renderSettings(c) {
       <div class="panel-head"><h2>Общие настройки ИИ</h2></div>
       <div class="form-row"><label class="checkbox big"><input type="checkbox" id="set-local-only" ${c.local_only ? "checked" : ""}> Режим «только локально» — не отправлять данные в облако и не искать в вебе</label></div>
       <div class="form-row"><label style="max-width:340px">Провайдер ИИ по умолчанию<select id="set-default">${options}</select></label></div>
-      <div class="row"><button class="btn primary" id="save-ai">Сохранить настройки ИИ</button><span class="status" id="ai-save-status"></span></div>
-      <div class="muted small" style="margin-top:8px">Конфиг: <span class="mono">${esc(c.config_path)}</span> · Права администратора: ${c.elevated ? "есть" : "нет"} · Ключи хранятся в Windows Credential Manager (не в файле конфига).</div>
+      <div class="row"><button class="btn primary" id="save-ai">Сохранить настройки</button><span class="status" id="ai-save-status"></span></div>
+      <div class="muted small" style="margin-top:8px">Конфиг: <span class="mono">${esc(c.config_path)}</span> · Права администратора: ${c.elevated ? "есть" : "нет"} · Ключи хранятся в Windows Credential Manager.</div>
     </div>
-    <div class="section-title">Провайдеры и модели</div>
-    <div class="providers-grid">${cards}</div>
+    <div class="panel add-panel"><div class="panel-head"><h2>Провайдеры и модели</h2><span class="muted">нажмите, чтобы добавить карточку</span></div><div class="chips">${Object.entries(PROVIDER_PRESETS).map(([id, p]) => `<button class="chip" data-add-preset="${esc(id)}">+ ${esc(p.label)}</button>`).join("")}</div></div>
+    <div class="muted small" style="margin:-4px 0 10px 0">Выберите провайдера, вставьте ключ — модели подгрузятся автоматически. Потом выберите модель и нажмите «Сохранить настройки».</div>
+    <div class="providers-grid" id="providers-grid">${cards || '<div class="muted">Провайдеров пока нет — выберите из списка выше.</div>'}</div>
     <div class="panel">
       <div class="panel-head"><h2>Репутация и веб-поиск</h2><span class="muted">ключи и источники для проверки процессов</span></div>
       ${intelRow("virustotal", "VirusTotal (проверка по SHA-256)", "ключ VirusTotal")}
@@ -1009,24 +2085,150 @@ function renderSettings(c) {
     const url = (state.update && state.update.releases_url) || "https://github.com/Narek-D8v/RustRam/releases";
     invoke("open_url", { url }).catch(err => toast("Ошибка открытия ссылки: " + err, false));
   });
-  if (state.update) renderUpdate(state.update);
+    if (state.update) renderUpdate(state.update);
   $("settings-body").onclick = onSettingsClick;
+  $("settings-body").onchange = onSettingsChange;
+  $("settings-body").oninput = onSettingsInput;
+
+  document.querySelectorAll(".provider-card").forEach(refreshCardMeta);
+  // Auto-load models for existing cards.
+  document.querySelectorAll(".provider-card").forEach(card => maybeAutoLoadModels(card, {quiet:true}));
 }
 
+function addProviderCard(presetId) {
+  const preset = PROVIDER_PRESETS[presetId] || PROVIDER_PRESETS.custom;
+  const existing = new Set(getProviderCards().map(p => p.name));
+  let name = presetId === "custom" ? "" : presetId;
+  if (!name || existing.has(name)) {
+    let i = 1;
+    const base = presetId === "custom" ? "custom" : presetId;
+    while (existing.has(`${base}-${i}`)) i++;
+    name = `${base}-${i}`;
+  }
+  const card = {
+    id: `new-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+    name, preset: presetId,
+    kind: preset.kind, base_url: preset.base_url, model: preset.model,
+    api_key_env: preset.api_key_env, label: preset.label, key_present: false, is_default: false,
+  };
+  const grid = $("providers-grid");
+  if (!grid) return;
+  if (grid.textContent.includes("Провайдеров пока нет")) grid.innerHTML = "";
+  grid.insertAdjacentHTML("afterbegin", renderProviderCard(card));
+  syncDefaultProviderSelect();
+  const newCard = grid.querySelector(".provider-card");
+  if (newCard) {
+    // Pre-fill model from preset and auto-load real list when possible.
+    setModelSelect(newCard, preset.model ? [preset.model] : [], preset.model || "");
+    maybeAutoLoadModels(newCard, {quiet:true});
+    const keyInput = newCard.querySelector('[data-f="api_key"]');
+    refreshCardMeta(newCard); newCard.classList.add("flash");
+    newCard.scrollIntoView({ block:"center", behavior:"smooth" });
+    if (keyInput && !isLocalUrl(card.base_url)) keyInput.focus({ preventScroll:true });
+  }
+}
+
+function syncDefaultProviderSelect() {
+  const sel = $("set-default");
+  if (!sel) return;
+  const prev = sel.value;
+  const cards = getProviderCards();
+  sel.innerHTML = cards.map(p => {
+    const preset = inferPreset({name: p.name, base_url: p.base_url});
+    const label = prettyName(p.name) || p.name;
+    return `<option value="${esc(p.name)}">${esc(label)}</option>`;
+  }).join("");
+  if (cards.some(p => p.name === prev)) sel.value = prev;
+  else if (state.settings && cards.some(p => p.name === state.settings.default_provider)) sel.value = state.settings.default_provider;
+}
+
+function onSettingsChange(e) {
+  if (e.target.id === "set-default") { markDefault(e.target.value); return; }
+  const card = e.target.closest(".provider-card");
+  if (!card) return;
+  const f = e.target.dataset.f;
+  if (f === "preset") {
+    const preset = PROVIDER_PRESETS[e.target.value];
+    if (!preset) return;
+    const set = (k, v) => { const el = card.querySelector(`[data-f="${k}"]`); if (el) el.value = v; };
+    set("base_url", preset.base_url); set("kind", preset.kind); set("api_key_env", preset.api_key_env);
+    const wrap = card.querySelector("[data-url-wrap]"); if (wrap) wrap.hidden = e.target.value !== "custom";
+    const title = card.querySelector("[data-title]"); if (title) title.textContent = preset.label;
+    card.dataset.modelsLoaded = "0";
+    setModelSelect(card, preset.model ? [preset.model] : [], preset.model || "");
+    refreshCardMeta(card);
+    maybeAutoLoadModels(card, { quiet:true });
+    return;
+  }
+  if (f === "model-select") {
+    const custom = card.querySelector('[data-f="model-custom"]');
+    if (custom) {
+      const isCustom = e.target.value === "__custom__";
+      custom.style.display = isCustom ? "" : "none";
+      if (isCustom) custom.focus();
+    }
+    return;
+  }
+  if (f === "api_key") {
+    // Auto-load models when a key is entered/pasted.
+    const v = (e.target.value || "").trim();
+    if (v) {
+      clearTimeout(card._modelTimer);
+      card._modelTimer = setTimeout(() => maybeAutoLoadModels(card, {quiet:false}), 500);
+    }
+  }
+  if (f === "base_url") {
+    refreshCardMeta(card);
+    // For custom providers, try loading after URL changes.
+    clearTimeout(card._modelTimer);
+    card._modelTimer = setTimeout(() => { card.dataset.modelsLoaded = "0"; maybeAutoLoadModels(card, {quiet:true}); }, 700);
+  }
+}
+
+function onSettingsInput(e) {
+  const card = e.target.closest(".provider-card");
+  if (!card) return;
+  const f = e.target.dataset.f;
+  if (f === "api_key") {
+    const v = (e.target.value || "").trim();
+    if (v.length >= 10) {
+      clearTimeout(card._modelTimer);
+      card._modelTimer = setTimeout(() => maybeAutoLoadModels(card, {quiet:false}), 600);
+    }
+  }
+}
+
+
 function collectAiSettings() {
-  const providers = [...document.querySelectorAll(".provider-card")].map(card => {
-    const get = (f) => { const el = card.querySelector(`[data-f="${f}"]`); return el ? el.value : ""; };
-    return { name: card.dataset.provider, kind: get("kind"), base_url: get("base_url"), model: get("model"), api_key_env: get("api_key_env"), api_key: get("api_key"), clear_key: card.dataset.clear === "1" };
-  });
-  const fallback = (state.settings && state.settings.fallback || []).filter(f => providers.some(p => p.name === f));
-  return { local_only: $("set-local-only").checked, default_provider: $("set-default").value, fallback, providers };
+  const providers = getProviderCards().map(card => ({
+    name: (card.name || "").trim().toLowerCase(),
+    kind: card.kind || "openai",
+    base_url: card.base_url || "",
+    model: card.model || "",
+    api_key_env: card.api_key_env || "",
+    api_key: card.api_key || "",
+    clear_key: !!card.clear_key,
+  }));
+  const names = new Set();
+  for (const p of providers) {
+    if (!p.name) throw new Error("у каждой карточки должен быть идентификатор");
+    if (!/^[a-z0-9._-]+$/.test(p.name)) throw new Error(`идентификатор '${p.name}' некорректен (разрешены a-z, 0-9, . _ -)`);
+    if (names.has(p.name)) throw new Error(`идентификатор '${p.name}' дублируется`);
+    names.add(p.name);
+  }
+  if (!providers.length) throw new Error("добавьте хотя бы одну карточку провайдера");
+  const defaultProvider = $("set-default").value.trim().toLowerCase();
+  if (!names.has(defaultProvider)) throw new Error("выберите основного провайдера из существующих карточек");
+  const fallback = (state.settings && state.settings.fallback || []).filter(f => names.has(f) && f !== defaultProvider);
+  return { local_only: $("set-local-only").checked, default_provider: defaultProvider, fallback, providers };
 }
 
 async function saveAi(quiet) {
   const status = $("ai-save-status");
   if (status) status.textContent = "сохранение…";
   try {
-    const r = await invoke("save_ai_settings", { payload: collectAiSettings() });
+    const payload = collectAiSettings();
+    const r = await invoke("save_ai_settings", { payload });
     if (!quiet) toast(r.ok ? "Настройки ИИ сохранены" : "Сохранено, но ключи: " + (r.key_errors || []).join("; "), r.ok);
     await loadSettings();
     return true;
@@ -1063,50 +2265,69 @@ async function saveIntel(btn) {
   }
 }
 
+function readProviderCard(card) {
+  const get = (f) => { const el = card.querySelector(`[data-f="${f}"]`); return el ? el.value : ""; };
+  const id = card.dataset.id || "";
+  const name = (id.startsWith("new-") || !id ? get("name") : id).trim().toLowerCase();
+  const modelSel = card.querySelector('[data-f="model-select"]');
+  const customModel = (card.querySelector('[data-f="model-custom"]')?.value || "").trim();
+  let model = "";
+  if (modelSel) model = modelSel.value === "__custom__" ? customModel : (modelSel.value || "").trim();
+  else model = get("model").trim();
+  return {
+    name,
+    kind: get("kind") || "openai",
+    base_url: get("base_url").trim(),
+    model,
+    api_key_env: get("api_key_env").trim(),
+    api_key: get("api_key"),
+  };
+}
+
 async function onSettingsClick(e) {
+  const chip = e.target.closest("[data-add-preset]");
+  if (chip) { addProviderCard(chip.dataset.addPreset); return; }
   const b = e.target.closest("[data-card-act], [data-intel-act]");
   if (!b) return;
   const act = b.dataset.cardAct || b.dataset.intelAct;
   if (b.dataset.cardAct) {
-    const provider = b.dataset.provider;
     const card = b.closest(".provider-card");
-    const statusEl = () => document.querySelector(`[data-test-status="${CSS.escape(provider)}"]`);
+    const payload = readProviderCard(card);
+    const statusEl = () => card.querySelector(`[data-test-status]`);
+    if (act === "remove") {
+      if (!await ask(`Удалить карточку ${payload.name || "(без имени)"}?`)) return;
+      card.remove();
+      syncDefaultProviderSelect();
+      markDefault(($("set-default") || {}).value);
+      toast("Карточка удалена. Нажмите «Сохранить настройки», чтобы применить.", true);
+      return;
+    }
     if (act === "make-default") {
-      $("set-default").value = provider;
-      toast("Провайдер выбран основным. Нажмите «Сохранить настройки ИИ».", true);
+      if (!payload.name) return toast("Сначала укажите идентификатор провайдера", false);
+      syncDefaultProviderSelect();
+      $("set-default").value = payload.name;
+      markDefault(payload.name);
+      toast("Выбран как основной. Нажмите «Сохранить настройки».", true);
       return;
     }
     if (act === "clear-key") {
       card.dataset.clear = "1";
+      const key = card.querySelector('[data-f="api_key"]'); if (key) key.value = "";
+      card.dataset.keyPresent = "0"; refreshCardMeta(card);
       await saveAi(true);
-      toast("Ключ удалён для " + provider, true);
-      return;
-    }
-    if (act === "save-key") {
-      const ok = await saveAi(true);
-      if (ok) toast("Сохранено: провайдер " + provider, true);
+      toast("Ключ удалён для " + payload.name, true);
       return;
     }
     if (act === "models") {
-      const s = statusEl(); if (s) s.textContent = "запрос списка моделей…";
-      try {
-        const r = await invoke("list_models", { provider });
-        const list = document.querySelector(`#models-${CSS.escape(provider)}`);
-        if (list) list.innerHTML = (r.models || []).map(m => `<option value="${esc(m)}">`).join("");
-        const s2 = statusEl(); if (s2) s2.textContent = r.models && r.models.length ? `моделей: ${r.models.length} — выберите из списка` : "провайдер не вернул список моделей";
-      } catch (err) {
-        const s2 = statusEl(); if (s2) s2.textContent = "не удалось: " + err;
-      }
+      card.dataset.modelsLoaded = "0";
+      await loadModelsForCard(card);
       return;
     }
     if (act === "test") {
-      const s = statusEl(); if (s) s.textContent = "сохранение и проверка…";
-      const ok = await saveAi(true);
-      if (!ok) return;
-      const s2 = statusEl(); if (s2) s2.textContent = "проверка подключения…";
+      const s = statusEl(); if (s) { s.textContent = "проверка подключения…"; s.className = "status"; }
       try {
-        const r = await invoke("test_ai_provider", { provider });
-        const s3 = statusEl(); if (s3) { s3.textContent = `подключение работает · модель ${r.model} · ответ: ${r.answer}`; s3.className = "status ok"; }
+        const r = await invoke("test_ai_provider", { payload });
+        const s3 = statusEl(); if (s3) { s3.textContent = `ОК · ${r.model || payload.model} · ${r.answer}`; s3.className = "status ok"; }
       } catch (err) {
         const s3 = statusEl(); if (s3) { s3.textContent = "ошибка: " + err; s3.className = "status bad"; }
       }
@@ -1130,8 +2351,13 @@ async function onSettingsClick(e) {
 }
 
 // ---------- start ----------
-moveInd(); setTimeout(moveInd, 80); window.addEventListener("resize", moveInd);
+moveInd(); setTimeout(moveInd, 80); addEventListener("resize", moveInd);
+if (window.ResizeObserver) new ResizeObserver(moveInd).observe($("nav"));
+if (document.fonts) document.fonts.ready.then(moveInd);
 tickLive();
+renderDiskTabs();
+renderDiskBreadcrumbs("");
+loadDrives(false);
 loadSettings();
 </script>
 </body>

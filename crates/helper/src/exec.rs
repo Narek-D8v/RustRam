@@ -70,7 +70,13 @@ fn autostart_key(hive: &str, key: &str) -> Result<winreg::RegKey, String> {
     // allowlist the elevated protocol could write arbitrary registry values.
     const ALLOWED_KEYS: &[&str] = &[
         "software\\microsoft\\windows\\currentversion\\run",
+        "software\\microsoft\\windows\\currentversion\\runonce",
         "software\\wow6432node\\microsoft\\windows\\currentversion\\run",
+        "software\\wow6432node\\microsoft\\windows\\currentversion\\runonce",
+        "software\\microsoft\\windows\\currentversion\\runservices",
+        "software\\microsoft\\windows\\currentversion\\runservicesonce",
+        "software\\microsoft\\windows\\currentversion\\policies\\explorer\\run",
+        "software\\wow6432node\\microsoft\\windows\\currentversion\\policies\\explorer\\run",
     ];
     let normalized = key.replace('/', "\\").to_lowercase();
     if !ALLOWED_KEYS.contains(&normalized.as_str()) {

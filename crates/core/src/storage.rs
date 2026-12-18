@@ -31,6 +31,25 @@ pub struct SnapshotMeta {
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
+pub struct MemorySnapshotMeta {
+    pub id: i64,
+    pub ts: i64,
+    pub total_physical: u64,
+    pub used_physical: u64,
+    pub available_physical: u64,
+    pub cached: u64,
+    pub commit_total: u64,
+    pub commit_limit: u64,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug)]
+pub struct MemorySnapshotRow {
+    pub pid: u32,
+    pub name: String,
+    pub private_bytes: u64,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct ActionLogRow {
     pub id: i64,
     pub ts: i64,
@@ -99,6 +118,28 @@ impl Store {
                 path TEXT NOT NULL,
                 size INTEGER NOT NULL,
                 files INTEGER NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS memory_snapshots (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                ts INTEGER NOT NULL,
+                total_physical INTEGER NOT NULL,
+                used_physical INTEGER NOT NULL,
+                available_physical INTEGER NOT NULL,
+                cached INTEGER NOT NULL,
+                commit_total INTEGER NOT NULL,
+                commit_limit INTEGER NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS memory_snapshot_rows (
+                snapshot_id INTEGER NOT NULL,
+                pid INTEGER NOT NULL,
+                name TEXT NOT NULL,
+                private_bytes INTEGER NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS startup_profile_runs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                profile TEXT NOT NULL,
+                ts INTEGER NOT NULL,
+                log_ids TEXT NOT NULL
             );
             CREATE TABLE IF NOT EXISTS leak_samples (
                 ts INTEGER NOT NULL,
@@ -298,6 +339,117 @@ impl Store {
         self.conn
             .execute("DELETE FROM leak_samples WHERE ts < ?1", params![before_ts])?;
         Ok(())
+    }
+
+    // ----- memory snapshots (before/after comparison) -----
+
+    pub fn save_memory_snapshot(
+        &self,
+        meta: &MemorySnapshotMeta,
+        rows: &[MemorySnapshotRow],
+    ) -> Result<i64> {
+        self.conn.execute(
+            "INSERT INTO memory_snapshots (ts, total_physical, used_physical, available_physical, cached, commit_total, commit_limit)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+            params![
+                meta.ts,
+                meta.total_physical as i64,
+                meta.used_physical as i64,
+                meta.available_physical as i64,
+                meta.cached as i64,
+                meta.commit_total as i64,
+                meta.commit_limit as i64
+            ],
+        )?;
+        let id = self.conn.last_insert_rowid();
+        let mut stmt = self.conn.prepare(
+            "INSERT INTO memory_snapshot_rows (snapshot_id, pid, name, private_bytes) VALUES (?1, ?2, ?3, ?4)",
+        )?;
+        for r in rows {
+            stmt.execute(params![id, r.pid, r.name, r.private_bytes as i64])?;
+        }
+        // Keep only the last 30 snapshots.
+        self.conn.execute(
+            "DELETE FROM memory_snapshot_rows WHERE snapshot_id NOT IN
+                (SELECT id FROM memory_snapshots ORDER BY id DESC LIMIT 30)",
+            [],
+        )?;
+        self.conn.execute(
+            "DELETE FROM memory_snapshots WHERE id NOT IN
+                (SELECT id FROM memory_snapshots ORDER BY id DESC LIMIT 30)",
+            [],
+        )?;
+        Ok(id)
+    }
+
+    pub fn latest_memory_snapshot(&self) -> Result<Option<(MemorySnapshotMeta, Vec<MemorySnapshotRow>)>> {
+        let meta: Option<MemorySnapshotMeta> = self
+            .conn
+            .query_row(
+                "SELECT id, ts, total_physical, used_physical, available_physical, cached, commit_total, commit_limit
+                 FROM memory_snapshots ORDER BY id DESC LIMIT 1",
+                [],
+                |r| {
+                    Ok(MemorySnapshotMeta {
+                        id: r.get(0)?,
+                        ts: r.get(1)?,
+                        total_physical: r.get::<_, i64>(2)? as u64,
+                        used_physical: r.get::<_, i64>(3)? as u64,
+                        available_physical: r.get::<_, i64>(4)? as u64,
+                        cached: r.get::<_, i64>(5)? as u64,
+                        commit_total: r.get::<_, i64>(6)? as u64,
+                        commit_limit: r.get::<_, i64>(7)? as u64,
+                    })
+                },
+            )
+            .optional()?;
+        let Some(meta) = meta else {
+            return Ok(None);
+        };
+        let mut stmt = self.conn.prepare(
+            "SELECT pid, name, private_bytes FROM memory_snapshot_rows WHERE snapshot_id = ?1",
+        )?;
+        let rows = stmt
+            .query_map(params![meta.id], |r| {
+                Ok(MemorySnapshotRow {
+                    pid: r.get::<_, i64>(0)? as u32,
+                    name: r.get(1)?,
+                    private_bytes: r.get::<_, i64>(2)? as u64,
+                })
+            })?
+            .collect::<std::result::Result<Vec<_>, _>>()?;
+        Ok(Some((meta, rows)))
+    }
+
+    // ----- startup profile runs -----
+
+    pub fn save_startup_profile_run(&self, profile: &str, log_ids: &[i64]) -> Result<i64> {
+        let ids = log_ids
+            .iter()
+            .map(|i| i.to_string())
+            .collect::<Vec<_>>()
+            .join(",");
+        self.conn.execute(
+            "INSERT INTO startup_profile_runs (profile, ts, log_ids) VALUES (?1, ?2, ?3)",
+            params![profile, crate::now_ts(), ids],
+        )?;
+        Ok(self.conn.last_insert_rowid())
+    }
+
+    pub fn latest_startup_profile_run(&self, profile: &str) -> Result<Option<Vec<i64>>> {
+        let row: Option<(String,)> = self
+            .conn
+            .query_row(
+                "SELECT log_ids FROM startup_profile_runs WHERE profile = ?1 ORDER BY id DESC LIMIT 1",
+                params![profile],
+                |r| Ok((r.get(0)?,)),
+            )
+            .optional()?;
+        Ok(row.map(|(ids,)| {
+            ids.split(',')
+                .filter_map(|s| s.trim().parse::<i64>().ok())
+                .collect::<Vec<i64>>()
+        }))
     }
 
     // ----- actions journal -----

@@ -179,49 +179,32 @@ pub fn matching_autostart(
     hits
 }
 
-/// Scheduled tasks: best-effort parse of `schtasks /query /fo csv /v`.
+/// Scheduled tasks: task name and the program it runs.
+/// Uses PowerShell with UTF-8 output to avoid console codepage issues with
+/// localized `schtasks` headers. Best-effort: empty list on failure.
 #[cfg(windows)]
 pub fn list_tasks() -> Vec<(String, String)> {
     use std::os::windows::process::CommandExt;
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-    let output = match std::process::Command::new("schtasks")
-        .args(["/query", "/fo", "csv", "/v"])
+    let script = "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; Get-ScheduledTask -ErrorAction SilentlyContinue | ForEach-Object { $t=$_; $a=$t.Actions | Where-Object { $_.Execute } | Select-Object -First 1; if ($a) { Write-Output (($t.TaskPath + $t.TaskName) + [char]9 + $a.Execute) } }";
+    let output = std::process::Command::new("powershell")
+        .args(["-NoProfile", "-NonInteractive", "-Command", script])
         .creation_flags(CREATE_NO_WINDOW)
-        .output()
-    {
-        Ok(o) => o,
-        Err(_) => return Vec::new(),
-    };
-    let text = String::from_utf8_lossy(&output.stdout);
-    let mut lines = text.lines();
-    let header = match lines.next() {
-        Some(h) => parse_csv_line(h),
-        None => return Vec::new(),
-    };
-    let idx_name = header.iter().position(|h| {
-        let l = h.to_lowercase();
-        l.contains("taskname") || l.contains("имя задачи")
-    });
-    let idx_run = header.iter().position(|h| {
-        let l = h.to_lowercase();
-        l.contains("task to run") || l.contains("задача для запуска") || l.contains("действие")
-    });
-    let (idx_name, idx_run) = match (idx_name, idx_run) {
-        (Some(a), Some(b)) => (a, b),
-        _ => return Vec::new(),
-    };
+        .output();
     let mut out = Vec::new();
-    for line in lines {
-        let cols = parse_csv_line(line);
-        if cols.len() <= idx_name.max(idx_run) {
-            continue;
-        }
-        let name = cols[idx_name].trim().to_string();
-        let run = cols[idx_run].trim().to_string();
-        if !name.is_empty() && !run.is_empty() && run.to_lowercase() != "n/a" && run.to_lowercase() != "не применимо" {
-            let (exe, _) = parse_exe_from_command(&run);
-            if let Some(exe) = exe {
-                out.push((name, exe));
+    if let Ok(o) = output {
+        let text = String::from_utf8_lossy(&o.stdout);
+        for line in text.lines() {
+            let line = line.trim_start_matches('\u{feff}').trim();
+            if line.is_empty() {
+                continue;
+            }
+            if let Some((name, exe)) = line.split_once('\t') {
+                let name = name.trim();
+                let exe = exe.trim();
+                if !name.is_empty() && !exe.is_empty() {
+                    out.push((name.to_string(), exe.to_string()));
+                }
             }
         }
     }
@@ -233,6 +216,7 @@ pub fn list_tasks() -> Vec<(String, String)> {
     Vec::new()
 }
 
+#[allow(dead_code)]
 fn parse_csv_line(line: &str) -> Vec<String> {
     let mut out = Vec::new();
     let mut cur = String::new();

@@ -319,6 +319,229 @@ pub fn disable_autostart(store: &Store, entry: &AutostartEntry, dry_run: bool) -
     )
 }
 
+// ------------------------- delayed autostart / scheduled tasks -------------------------
+
+fn b64(data: &[u8]) -> String {
+    const TABLE: &[u8; 64] =
+        b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity((data.len() + 2) / 3 * 4);
+    for chunk in data.chunks(3) {
+        let b = [
+            chunk[0],
+            *chunk.get(1).unwrap_or(&0),
+            *chunk.get(2).unwrap_or(&0),
+        ];
+        out.push(TABLE[(b[0] >> 2) as usize] as char);
+        out.push(TABLE[(((b[0] & 0x03) << 4) | (b[1] >> 4)) as usize] as char);
+        out.push(if chunk.len() > 1 {
+            TABLE[(((b[1] & 0x0f) << 2) | (b[2] >> 6)) as usize] as char
+        } else {
+            '='
+        });
+        out.push(if chunk.len() > 2 {
+            TABLE[(b[2] & 0x3f) as usize] as char
+        } else {
+            '='
+        });
+    }
+    out
+}
+
+fn split_args(args: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut cur = String::new();
+    let mut quoted = false;
+    let mut has = false;
+    for c in args.chars() {
+        match c {
+            '"' => {
+                quoted = !quoted;
+                has = true;
+            }
+            c if c.is_whitespace() && !quoted => {
+                if has {
+                    out.push(std::mem::take(&mut cur));
+                    has = false;
+                }
+            }
+            c => {
+                cur.push(c);
+                has = true;
+            }
+        }
+    }
+    if has {
+        out.push(cur);
+    }
+    out
+}
+
+/// Build a command that waits `seconds` after logon and then starts the same
+/// program with the same arguments (PowerShell encoded command, hidden).
+fn build_delayed_command(original: &str, seconds: u64) -> Option<String> {
+    let cmd = original.trim();
+    if cmd.is_empty() {
+        return None;
+    }
+    let (exe, args) = if let Some(rest) = cmd.strip_prefix('"') {
+        let end = rest.find('"')?;
+        (rest[..end].to_string(), rest[end + 1..].trim().to_string())
+    } else {
+        let lower = cmd.to_lowercase();
+        let pos = lower.find(".exe")?;
+        (
+            cmd[..pos + 4].trim().to_string(),
+            cmd[pos + 4..].trim().to_string(),
+        )
+    };
+    if exe.is_empty() {
+        return None;
+    }
+    let exe_esc = exe.replace('\'', "''");
+    let args = split_args(&args);
+    let mut script = format!(
+        "Start-Sleep -Seconds {}; Start-Process -FilePath '{}'",
+        seconds, exe_esc
+    );
+    if !args.is_empty() {
+        let list: Vec<String> = args
+            .iter()
+            .map(|a| format!("'{}'", a.replace('\'', "''")))
+            .collect();
+        script.push_str(&format!(" -ArgumentList @({})", list.join(",")));
+    }
+    // UTF-16LE base64 for powershell -EncodedCommand.
+    let mut utf16 = Vec::with_capacity(script.len() * 2);
+    for u in script.encode_utf16() {
+        utf16.extend_from_slice(&u.to_le_bytes());
+    }
+    Some(format!(
+        "powershell.exe -NoProfile -WindowStyle Hidden -EncodedCommand {}",
+        b64(&utf16)
+    ))
+}
+
+pub fn delay_autostart(
+    store: &Store,
+    entry: &AutostartEntry,
+    seconds: u64,
+    dry_run: bool,
+) -> ActionResult {
+    if entry.hive == "StartupDir" {
+        return fail("отложенный запуск поддерживается только для записей реестра");
+    }
+    let secs = seconds.clamp(5, 600);
+    let new_command = match build_delayed_command(&entry.command, secs) {
+        Some(c) => c,
+        None => return fail("не удалось разобрать командную строку записи"),
+    };
+    if dry_run {
+        return dry(
+            format!(
+                "запускать '{}' через {} с после входа (вместо сразу); вернуть можно откатом",
+                entry.value_name, secs
+            ),
+        );
+    }
+    let prev = json!({
+        "hive": entry.hive,
+        "key": entry.key,
+        "value_name": entry.value_name,
+        "command": entry.command,
+        "delay_seconds": secs,
+    });
+    let resp = invoke(&HelperRequest::RestoreAutostart {
+        hive: entry.hive.clone(),
+        key: entry.key.clone(),
+        value_name: entry.value_name.clone(),
+        command: new_command,
+    });
+    let resp = if resp.ok {
+        HelperResponse::ok(format!(
+            "автозагрузка '{}' будет запускаться через {} с после входа",
+            entry.value_name, secs
+        ))
+    } else {
+        resp
+    };
+    finish(
+        store,
+        "delay_autostart",
+        &format!("{} ({})", entry.value_name, entry.hive),
+        resp,
+        Some(prev),
+    )
+}
+
+#[cfg(windows)]
+fn schtasks_change(task: &str, flag: &str) -> Result<(), String> {
+    use std::os::windows::process::CommandExt;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    let out = std::process::Command::new("schtasks")
+        .args(["/Change", "/TN", task, flag])
+        .creation_flags(CREATE_NO_WINDOW)
+        .output()
+        .map_err(|e| format!("не удалось запустить schtasks: {}", e))?;
+    if out.status.success() {
+        Ok(())
+    } else {
+        let err = String::from_utf8_lossy(&out.stderr);
+        Err(format!(
+            "schtasks завершился с ошибкой (нужны права администратора для системной задачи): {}",
+            err.trim()
+        ))
+    }
+}
+
+#[cfg(not(windows))]
+fn schtasks_change(_task: &str, _flag: &str) -> Result<(), String> {
+    Err("задачи планировщика поддерживаются только в Windows".into())
+}
+
+pub fn disable_startup_task(store: &Store, task: &str, dry_run: bool) -> ActionResult {
+    if dry_run {
+        return dry(format!(
+            "отключить задачу планировщика '{}' (откат включит её обратно)",
+            task
+        ));
+    }
+    // Save the task XML before changing it, so the journal keeps the full state.
+    let xml = {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        std::process::Command::new("schtasks")
+            .args(["/Query", "/TN", task, "/XML"])
+            .creation_flags(CREATE_NO_WINDOW)
+            .output()
+            .ok()
+            .filter(|o| o.status.success())
+            .map(|o| String::from_utf8_lossy(&o.stdout).to_string())
+    };
+    let prev = json!({"task": task, "xml": xml});
+    let resp = match schtasks_change(task, "/DISABLE") {
+        Ok(()) => HelperResponse::ok(format!("задача '{}' отключена", task)),
+        Err(e) => HelperResponse::err(e),
+    };
+    finish(
+        store,
+        "disable_startup_task",
+        task,
+        resp,
+        Some(prev),
+    )
+}
+
+pub fn enable_startup_task(store: &Store, task: &str, dry_run: bool) -> ActionResult {
+    if dry_run {
+        return dry(format!("включить задачу планировщика '{}'", task));
+    }
+    let resp = match schtasks_change(task, "/ENABLE") {
+        Ok(()) => HelperResponse::ok(format!("задача '{}' включена", task)),
+        Err(e) => HelperResponse::err(e),
+    };
+    finish(store, "enable_startup_task", task, resp, None)
+}
+
 fn backup_path_for(value_name: &str) -> std::path::PathBuf {
     let base = std::env::var("LOCALAPPDATA").unwrap_or_else(|_| ".".into());
     let dir = std::path::PathBuf::from(base).join("RustRam").join("autostart_backup");
@@ -373,7 +596,7 @@ pub fn undo_action(store: &Store, id: i64) -> ActionResult {
             }),
             None => return fail("в журнале нет прежнего типа запуска службы"),
         },
-        "disable_autostart" => {
+        "disable_autostart" | "delay_autostart" => {
             let hive = prev.get("hive").and_then(|v| v.as_str()).unwrap_or("");
             let key = prev.get("key").and_then(|v| v.as_str()).unwrap_or("");
             let value_name = prev.get("value_name").and_then(|v| v.as_str()).unwrap_or("");
@@ -391,6 +614,17 @@ pub fn undo_action(store: &Store, id: i64) -> ActionResult {
                     value_name: value_name.to_string(),
                     command: command.to_string(),
                 })
+            }
+        }
+        "disable_startup_task" => {
+            let task = prev
+                .get("task")
+                .and_then(|v| v.as_str())
+                .unwrap_or(&row.target)
+                .to_string();
+            match schtasks_change(&task, "/ENABLE") {
+                Ok(()) => HelperResponse::ok(format!("задача '{}' включена", task)),
+                Err(e) => HelperResponse::err(e),
             }
         }
         "suspend_process" => match (
